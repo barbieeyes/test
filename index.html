@@ -560,7 +560,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
     <label>학교<input id="lgSchool" value="한강중학교" readonly></label>
     <label>조<select id="lgTeam"><option value="">조를 골라 주세요</option></select></label>
     <label class="codeRow">교사 코드<input id="lgCode" type="password" inputmode="numeric" maxlength="8" placeholder="선생님 전용 코드"></label>
-    <label>이름<input id="lgName" maxlength="8" placeholder="이름을 입력하세요" autocomplete="off"></label>
+    <label>이름<input id="lgName" maxlength="8" placeholder="내 이름 (예: 김한강)" autocomplete="off"></label>
     <button class="pill" id="lgGo" style="width:100%;justify-content:center;margin-top:8px"><span class="tri"></span>탐험대 입장</button>
     <div class="lgFoot">2026. 12. 2.(수) 15:00 ~ 19:30 · 과학 1실 · 운동장</div>
     <button class="setBtn" data-settings>⚙️ 글꼴 · 목소리 설정</button>
@@ -1827,7 +1827,7 @@ function soundDone(){smDoneF=true;stopMic();beep('win');setScore(200);toast('�
 let ME={team:'',name:''};
 try{const v=JSON.parse(localStorage.getItem('hgMe')||'null');if(v&&v.name)ME=v}catch(e){}
 (function initLogin(){
-  const sel=$('#lgTeam');for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'조';sel.appendChild(o)}
+  const sel=$('#lgTeam');for(let i=1;i<=9;i++){const o=document.createElement("option");o.value=i;o.textContent=i+"조";sel.appendChild(o)}
   if(ME.team)sel.value=ME.team; if(ME.name)$('#lgName').value=ME.name;
 })();
 $('#lgName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()});
@@ -2042,7 +2042,7 @@ $$('#tabs button').forEach(b=>b.onclick=()=>{beep('x');setTab(b.dataset.tab)});
    💬 채팅
    ========================================================= */
 let curRoom='all', chatMsgs={}, chatSub=null, chatPoll=0, chatLast={}, chatUnread=0, lastSend=0;
-function myRooms(){return isT()?['all',...Array.from({length:10},(_,i)=>'t'+(i+1))]:['all','t'+ME.team]}
+function myRooms(){return isT()?['all',...Array.from({length:9},(_,i)=>"t"+(i+1))]:['all','t'+ME.team]}
 const roomName=r=>r==='all'?'🌌 전체방':r.slice(1)+'조 방';
 function renderRooms(){
   $('#rooms').innerHTML=myRooms().map(r=>`<button data-r="${r}" class="${r===curRoom?'on':''}${chatLast[r]&&r!==curRoom?' new':''}">${roomName(r)}<i></i></button>`).join('');
