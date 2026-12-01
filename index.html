@@ -545,6 +545,19 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
 .ldBtns{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:14px}
 .lampZoomBox{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
 .lampZoomBox.on{display:flex}.lampZoomBox img{max-width:100%;max-height:86vh;object-fit:contain}.lampZoomBox span{color:#9db8cc;font-size:13px}
+
+.shareNote{margin-top:10px;background:#fff7dc;border:2px solid #f3c35a;border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.5;color:#4a3500}
+.iceTeam{margin-top:10px;background:linear-gradient(90deg,#0d3550,#1d5a7a);color:#fff;border-radius:14px;padding:10px 14px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:10px}
+.iceTeam button{margin-left:auto;background:#ffd76a;color:#3a2700;border-radius:10px;padding:6px 10px;font-weight:900;font-size:13px}
+.iceWrap{background:#06122b;border-radius:16px;padding:10px;position:relative}
+.iceWrap canvas{width:100%;display:block;border-radius:12px}
+.iceTop{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:900;font-size:14px;margin-bottom:6px}
+.iceTop .me{background:#ffd76a;color:#3a2700;border-radius:20px;padding:3px 12px}
+.iceOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.iceOpts button{background:#e3f4fb;border:2px solid #b9e2f1;border-radius:12px;padding:12px 6px;font-weight:900;font-size:16px;color:#0d4a66}
+.iceOpts button.no{opacity:.4}
+.iceSteps{font-size:14px;line-height:1.6;margin:6px 0 4px;color:#123a52}
+.iceDone{text-align:center;padding:6px 4px}.iceDone h3{font-size:24px;color:#0d4a66;margin:6px 0}.iceDone .tn{font-size:28px;font-weight:900;color:#e08a00}
 </style>
 </head>
 <body>
@@ -677,7 +690,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
               <div class="dashTop"><div><div class="lsTag">📊 교사용 대시보드 · 10초마다 자동 새로고침</div><div class="dashTime" id="dTime">불러오는 중…</div></div><button class="pill sm" id="dRefresh"><span class="tri"></span>새로고침</button></div>
               <div class="dStats" id="dStats"></div>
               <div class="dGrid">
-                <div class="mCard"><h4 style="font-size:20px">🏆 조별 점수</h4><div id="dRank"></div></div>
+                <div class="mCard"><h4 style="font-size:20px">🏆 조별 점수 <small style="font-size:13px;color:#3f6f86">조원 평균 · 3명 조와 4명 조 공평 비교</small></h4><div id="dRank"></div></div>
                 <div class="mCard"><h4 style="font-size:20px">🧭 미션 단계별 인원</h4><div id="dFunnel"></div></div>
               </div>
               <div class="mCard" style="margin-top:12px"><h4 style="font-size:20px">👥 조별 현황</h4><div class="srcNote" style="margin:4px 0 0">초록 점 = 지금 접속 중(2분 이내). 막대 = 1차시 미션 진행도.</div><div class="dTeams" id="dTeams"></div></div>
@@ -742,8 +755,9 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
             <button data-mode="solo"><b>🧑 혼자 수사</b><span>단서 4개를 모두 혼자 모으고 분석해요.</span></button>
           </div>
           <div id="roleBox">
-            <div class="mt" style="margin-top:12px">내 역할 고르기 <span style="font-weight:700;color:#3f6f86">(조원이 3명이면 한 명이 역할 2개)</span></div>
+            <div class="mt" style="margin-top:12px">① 사다리타기로 역할 정하기 <span style="font-weight:700;color:#3f6f86">(3명 조도 모두 역할 1개씩!)</span></div>
             <button class="ladderBtn" id="ladderBtn">🪜 사다리타기로 역할 정하기</button>
+            <div id="iceBox"></div>
             <div class="roles" id="roles"></div>
           </div>
         </div>
@@ -997,7 +1011,8 @@ function newGame(cfg){
   // shuffle suspects deterministically per case
   const order=shuffle(ids.slice(), hashStr(cfg.target+cfg.sus.join('')));
   G={cfg, t, suspects:order.map(id=>SMAP[id]), clues:CLUES.filter(c=>cfg.clues.includes(c.k)),
-     found:new Set(), analyzed:new Set(), out:new Set(), marks:{}, told:{}, mine:(cfg.mine||CLUES.map(c=>c.k)).filter(k=>cfg.clues.includes(k)), team:!!cfg.team, helped:{}, score:0, t0:Date.now(), wrong:0, lockUntil:0, time:cfg.time||60};
+     found:new Set(), analyzed:new Set(), out:new Set(), marks:{}, told:{}, mine:(cfg.mine||CLUES.map(c=>c.k)).filter(k=>cfg.clues.includes(k)), team:!!cfg.team, helped:{}, score:0, t0:Date.now(), wrong:0, lockUntil:0, time:cfg.time||60, shared:new Set(cfg.shared||[])};
+  G.shared.forEach(k=>{if(!G.mine.includes(k))G.mine.push(k);G.found.add(k);G.analyzed.add(k)});
 }
 const myClues=()=>G.clues.filter(c=>G.mine.includes(c.k));
 const isMine=k=>G.mine.includes(k);
@@ -1087,7 +1102,7 @@ function startCase(cfg){
 }
 let MODE='team', ROLES=['spec'];
 function renderModes(){
-  const lb=$('#ladderBtn'); if(lb)lb.onclick=openLadder;
+  const lb=$('#ladderBtn'); if(lb)lb.onclick=openLadder; if(typeof renderIce==='function')renderIce();
   $$('.modes button').forEach(b=>{b.classList.toggle('on',b.dataset.mode===MODE);b.onclick=()=>{MODE=b.dataset.mode;renderModes()}});
   $('#roleBox').style.display=MODE==='team'?'block':'none';
   const r=$('#roles');r.innerHTML='';
@@ -1095,10 +1110,10 @@ function renderModes(){
     b.onclick=()=>{if(ROLES.includes(c.k)){if(ROLES.length>1)ROLES=ROLES.filter(x=>x!==c.k)}else ROLES.push(c.k);renderModes()};r.appendChild(b)});
 }
 $('#briefGo').onclick=()=>{
-  const cfg={...G.cfg,team:MODE==='team',mine:MODE==='team'?ROLES.filter(k=>G.cfg.clues.includes(k)):null};
+  const cfg={...G.cfg,team:MODE==='team',mine:MODE==='team'?ROLES.filter(k=>G.cfg.clues.includes(k)):null,shared:MODE==='team'?SHARED.filter(k=>G.cfg.clues.includes(k)&&!ROLES.includes(k)):[]};
   if(cfg.team&&!cfg.mine.length){toast('내 역할을 하나 이상 골라 주세요');return}
-  if(cfg.team&&cfg.mine.length===cfg.clues.length){toast('조별 수사에서는 역할을 나눠 가져야 해요<small>혼자 할 거면 "혼자 수사"를 골라 주세요</small>',2000);return}
-  newGame(cfg);setScore(0);beep('ok');startS1();
+  if(cfg.team&&cfg.mine.length+cfg.shared.length>=cfg.clues.length&&!cfg.shared.length){toast('조별 수사에서는 역할을 나눠 가져야 해요<small>혼자 할 거면 "혼자 수사"를 골라 주세요</small>',2000);return}
+  newGame(cfg);setScore(0);if(cfg.team&&ICE.done)setScore(100);beep('ok');startS1();
 };
 
 /* =========================================================
@@ -1118,18 +1133,19 @@ function openLadder(){
   $('#lGo').onclick=runLadder;
 }
 function bundles(n){
-  const ks=G.cfg.clues.slice(); const out=Array.from({length:n},()=>[]);
-  // 역할을 고르게 나누기 (남는 역할은 뒤쪽 사람에게)
-  ks.forEach((k,i)=>out[i%n].push(k));
-  return out;
+  // 조원 수만큼 역할을 1개씩. 남는 단서는 본부가 모두에게 보내는 "공동 단서" (목격 증언이 먼저 공동 단서가 돼요)
+  const ks=G.cfg.clues.slice().sort((a,b)=>(a==='loc')-(b==='loc'));
+  const out=Array.from({length:n},(_,i)=>[ks[i]]);
+  return {B:out, shared:ks.slice(n)};
 }
+let SHARED=[], ICE={n:0,i:-1,names:[],done:false,team:''};
 function runLadder(){
   const names=[0,1,2,3].map(i=>$('#ln'+i).value.trim()).filter(Boolean);
   if(names.length<2){toast('이름을 2명 이상 넣어 주세요');return}
   if(names.length>G.cfg.clues.length){toast(`이 사건의 단서는 ${G.cfg.clues.length}개라 ${G.cfg.clues.length}명까지 할 수 있어요`);return}
   LNAMES=[0,1,2,3].map(i=>$('#ln'+i).value.trim()); try{localStorage.setItem('hgLadder',JSON.stringify(LNAMES))}catch(e){}
   const N=names.length, seed=hashStr(names.join('|')+'#'+G.cfg.target+G.cfg.sus.join('')), r=rng(seed);
-  const B=shuffle(bundles(N),seed+7), LV=9;
+  const BS=bundles(N), B=shuffle(BS.B,seed+7), LV=9; SHARED=BS.shared;
   const rung=[];for(let l=0;l<LV;l++){rung[l]=[];for(let i=0;i<N-1;i++){rung[l][i]=!(i>0&&rung[l][i-1])&&r()<.5}}
   for(let i=0;i<N-1;i++){if(!rung.some(l=>l[i])){const l=Math.floor(r()*LV);if(!(rung[l][i-1]||rung[l][i+1]))rung[l][i]=true}}
   const W=640,H=360,x0=70,x1=W-70,y0=56,y1=H-70,dx=N>1?(x1-x0)/(N-1):0,dy=(y1-y0)/(LV+1);
@@ -1143,12 +1159,57 @@ function runLadder(){
   B.forEach((b,i)=>{const icons=b.map(k=>CLUES.find(x=>x.k===k).ic).join('');svg+=`<rect x="${X(i)-52}" y="${y1+10}" width="104" height="44" rx="12" fill="#0d3550"/><text x="${X(i)}" y="${y1+30}" text-anchor="middle" font-size="18">${icons}</text><text x="${X(i)}" y="${y1+47}" text-anchor="middle" font-size="11" font-weight="700" fill="#9fd8e8">${b.length>1?b.length+'개 역할':CLUES.find(x=>x.k===b[0]).role}</text>`});
   paths.forEach((p,i)=>svg+=`<path id="lp${i}" d="${p.d}" fill="none" stroke="${LCOL[i]}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`);
   svg+='</svg>';
-  $('#lOut').innerHTML=svg+`<div class="lres">${names.map((nm,i)=>`<div id="lr${i}"><i style="background:${LCOL[i]}"></i><span>${nm.replace(/</g,'')} → ${roleTxt(B[paths[i].end])}</span><button data-i="${i}">내 폰이에요</button></div>`).join('')}</div><div class="small" style="margin-top:8px">각자 자기 휴대폰에서 <b>"내 폰이에요"</b>를 누르면 역할이 자동으로 정해져요.</div>`;
+  $('#lOut').innerHTML=svg+`<div class="lres">${names.map((nm,i)=>`<div id="lr${i}"><i style="background:${LCOL[i]}"></i><span>${nm.replace(/</g,'')} → ${roleTxt(B[paths[i].end])}</span><button data-i="${i}">내 폰이에요</button></div>`).join('')}</div>${SHARED.length?`<div class="shareNote">🛰️ <b>${N}명 조 특별 지원</b> · ${SHARED.map(k=>{const c=CLUES.find(x=>x.k===k);return c.ic+' '+c.nm}).join(', ')}는 본부가 <b>모든 조원 폰에 공동 단서</b>로 보내 줘요. 모두 역할 1개씩, 점수는 조원 평균이라 4명 조와 똑같이 겨뤄요!</div>`:''}<div class="small" style="margin-top:8px">각자 자기 휴대폰에서 <b>"내 폰이에요"</b>를 누르면 역할이 정해지고, 이어서 <b>팀 별자리 퍼즐</b>이 열려요.</div>`;
   // 한 명씩 길 따라 내려가기 애니메이션
   paths.forEach((p,i)=>{const el=$('#lp'+i);const L=el.getTotalLength();el.style.strokeDasharray=L;el.style.strokeDashoffset=L;
     setTimeout(()=>{el.style.transition='stroke-dashoffset 1.6s ease-in-out';el.style.strokeDashoffset=0;beep('x');setTimeout(()=>{$('#lr'+i).classList.add('on');beep('get')},1600)},300+i*1700)});
-  $$('#lOut .lres button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;MODE='team';ROLES=B[paths[i].end].slice();closeModal();$('#sheet').classList.remove('wide');renderModes();toast(`${names[i]} 대원, ${roleTxt(ROLES)}로 임명!`,2000);beep('ok')});
+  $$('#lOut .lres button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;MODE='team';ROLES=B[paths[i].end].slice();ICE={n:N,i,names:names.slice(),done:false,team:''};closeModal();$('#sheet').classList.remove('wide');renderModes();toast(`${names[i]} 대원, ${roleTxt(ROLES)}로 임명!`,1800);beep('ok');setTimeout(openIce,900)});
 }
+
+
+/* =========================================================
+   🤝 팀 별자리 퍼즐 — 폰을 나란히 놓으면 별자리가 완성돼요 (3명·4명 모두 가능)
+   ========================================================= */
+const ICECONS=[
+ {k:'ori',nm:'오리온자리',st:[[.22,.16],[.74,.22],[.40,.52],[.50,.50],[.61,.48],[.30,.86],[.79,.82]],ln:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]],fact:'겨울밤 남쪽 하늘의 사냥꾼! 왼쪽 위의 붉은 별이 베텔게우스예요.',hint:'가운데에 별 3개가 나란히 있어요.'},
+ {k:'cas',nm:'카시오페이아자리',st:[[.06,.34],[.28,.64],[.49,.38],[.71,.62],[.94,.30]],ln:[[0,1],[1,2],[2,3],[3,4]],fact:'W 모양 별자리! 북극성을 찾을 때 길잡이가 돼요.',hint:'별 5개가 지그재그로 이어져요.'},
+ {k:'big',nm:'북두칠성',st:[[.05,.30],[.20,.34],[.34,.38],[.47,.46],[.55,.72],[.82,.76],[.88,.46]],ln:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],fact:'국자 모양의 별 7개, 큰곰자리의 등과 꼬리예요.',hint:'별 7개, 한쪽 끝에 네모난 그릇이 있어요.'},
+ {k:'cyg',nm:'백조자리',st:[[.52,.08],[.50,.42],[.48,.92],[.10,.28],[.30,.36],[.70,.48],[.90,.58]],ln:[[0,1],[1,2],[3,4],[4,1],[1,5],[5,6]],fact:'은하수 위를 나는 백조, 북십자라고도 불러요.',hint:'커다란 십자가 모양이에요.'},
+ {k:'leo',nm:'사자자리',st:[[.24,.72],[.27,.48],[.18,.30],[.30,.14],[.46,.20],[.66,.54],[.93,.62],[.70,.82]],ln:[[0,1],[1,2],[2,3],[3,4],[1,5],[5,6],[6,7],[7,0]],fact:'물음표를 거꾸로 한 머리! 봄철 대표 별자리예요.',hint:'뒤집힌 물음표와 삼각형 몸통이 있어요.'}
+];
+function iceCase(){const seed=hashStr((ME?ME.team:'0')+'|'+ICE.names.join('|')+'|'+(G?G.cfg.target:''));const c=ICECONS[seed%ICECONS.length];
+  const others=shuffle(ICECONS.filter(x=>x!==c).map(x=>x.nm),seed+3).slice(0,3);return {c,opts:shuffle([c.nm,...others],seed+9)}}
+function openIce(){
+  if(ICE.n<2||ICE.i<0){toast('사다리타기를 먼저 해 주세요');return}
+  const {c,opts}=iceCase();
+  openModal(`<div class="sh"><span>🤝 팀 별자리 퍼즐</span><button class="xbtn" onclick="closeModal()">×</button></div><div class="sb">
+   <div class="iceSteps"><b>① 사다리 이름 순서대로</b> 왼쪽부터 폰을 나란히 놓아요.<br><b>② 별과 선이 이어지면</b> 어떤 별자리인지 다 같이 의논해요.<br><b>③ 맞히면</b> 우리 조 이름이 정해지고 모두 <b>+100점!</b></div>
+   <div class="iceWrap"><div class="iceTop"><span>⬅ ${ICE.i>0?esc(ICE.names[ICE.i-1])+'의 폰':'맨 왼쪽'}</span><span class="me">${ICE.i+1}번째 · ${esc(ICE.names[ICE.i])}</span><span>${ICE.i<ICE.n-1?esc(ICE.names[ICE.i+1])+'의 폰':'맨 오른쪽'} ➡</span></div><canvas id="iceCv"></canvas></div>
+   <div class="iceOpts">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>
+   <div class="small" style="margin-top:8px;text-align:center">💡 내 폰에는 별자리의 <b>${ICE.n}분의 1</b>만 보여요. 친구들 폰과 붙여야 완성돼요!</div></div>`);
+  drawIce(c);
+  $$('.iceOpts button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.o===c.nm){beep('win');ICE.done=true;ICE.team=c.nm.replace('자리','')+' 탐험대';const r=b.getBoundingClientRect();spark(r.left+r.width/2,r.top,30);
+      $('#sheet .sb').innerHTML=`<div class="iceDone"><div style="font-size:64px">🌟</div><h3>정답! ${c.nm}</h3><p style="font-size:15px;color:#3f6f86">${c.fact}</p><div style="margin:12px 0 4px;font-size:15px">우리 조 이름은</div><div class="tn">${ME?ME.team+'조 · ':''}${ICE.team}</div><p style="margin-top:12px;font-size:15px;line-height:1.6">🙌 조원끼리 하이파이브하고<br>"<b>${ICE.team}, 출동!</b>" 외쳐 보세요!</p><div class="sbtns"><button class="bAcc" onclick="closeModal();renderIce()">수사 준비 완료!</button></div></div>`;
+      renderIce();
+    }else{beep('bad');b.classList.add('no');b.disabled=true;toast(`땡! 다시 폰을 붙여 보세요<small>힌트: ${c.hint}</small>`,2400)}
+  });
+}
+function drawIce(c){
+  const cv=$('#iceCv');if(!cv)return;const d=Math.min(2,devicePixelRatio||1),Wc=cv.clientWidth||300,Hc=Math.round(Wc*1.15);
+  cv.width=Wc*d;cv.height=Hc*d;cv.style.height=Hc+'px';const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const n=ICE.n,TW=Wc*n,ox=-ICE.i*Wc,P=([x,y])=>[ox+x*TW*0.9+TW*0.05,Hc*0.08+y*Hc*0.84];
+  const gr=g.createLinearGradient(0,0,0,Hc);gr.addColorStop(0,'#0b2350');gr.addColorStop(1,'#050e24');g.fillStyle=gr;g.fillRect(0,0,Wc,Hc);
+  const r=rng(hashStr('ice'+ICE.i+c.k));for(let k=0;k<26;k++){g.fillStyle=`rgba(200,225,255,${.15+r()*.35})`;g.beginPath();g.arc(r()*Wc,r()*Hc,.6+r()*1.2,0,7);g.fill()}
+  g.strokeStyle='rgba(127,214,255,.85)';g.lineWidth=3;g.lineCap='round';
+  c.ln.forEach(([a,b])=>{const A=P(c.st[a]),B=P(c.st[b]);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});
+  c.st.forEach(s=>{const [x,y]=P(s);const rg=g.createRadialGradient(x,y,0,x,y,16);rg.addColorStop(0,'rgba(255,240,190,1)');rg.addColorStop(.35,'rgba(255,215,106,.8)');rg.addColorStop(1,'rgba(255,215,106,0)');g.fillStyle=rg;g.beginPath();g.arc(x,y,16,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x,y,4.5,0,7);g.fill()});
+  g.setLineDash([6,6]);g.strokeStyle='rgba(255,215,106,.55)';g.lineWidth=2;if(ICE.i>0){g.beginPath();g.moveTo(1,0);g.lineTo(1,Hc);g.stroke()}if(ICE.i<n-1){g.beginPath();g.moveTo(Wc-1,0);g.lineTo(Wc-1,Hc);g.stroke()}g.setLineDash([]);
+}
+function renderIce(){const b=$('#iceBox');if(!b)return;
+  if(ICE.done)b.innerHTML=`<div class="iceTeam">🌟 ${ME?ME.team+'조 · ':''}${esc(ICE.team)} <span style="font-weight:700;font-size:13px;opacity:.85">퍼즐 보너스 +100</span></div>`;
+  else if(ICE.n>=2)b.innerHTML=`<div class="iceTeam">🤝 ② 팀 별자리 퍼즐을 풀어 조 이름 정하기<button onclick="openIce()">퍼즐 열기</button></div>`;
+  else b.innerHTML='';}
 
 const HELP={
  s1:['STAGE 1 · 별빛 단서를 모아라',[
@@ -1234,7 +1295,7 @@ function renderFilters(){
 }
 function renderSlots(){
   const s=$('#slots');s.innerHTML='';
-  myClues().forEach((c,i)=>{const got=G.found.has(c.k);const d=document.createElement('div');d.className='slot'+(got?' got':'');d.innerHTML=`<span class="ic">${got?c.ic:'?'}</span>${got?c.nm:'내 단서 '+(i+1)}`;s.appendChild(d)});
+  myClues().forEach((c,i)=>{const got=G.found.has(c.k);const d=document.createElement('div');d.className='slot'+(got?' got':'');d.innerHTML=`<span class="ic">${got?c.ic:'?'}</span>${got?c.nm:'내 단서 '+(i+1)}${G.shared&&G.shared.has(c.k)?'<small style="display:block;font-size:10px">🛰️ 공동 단서</small>':''}`;s.appendChild(d)});
 }
 function updS1(){const m=myClues();const n=m.filter(c=>G.found.has(c.k)).length;$('#s1Count').textContent=n+'/'+m.length}
 function loop(){
@@ -1339,7 +1400,7 @@ function renderEvidence(){
     const done=G.analyzed.has(c.k)||c.k==='loc';
     if(c.k==='loc')G.analyzed.add('loc');
     const d=document.createElement('div');d.className='ev'+(done?' done':'');
-    d.innerHTML=`<div class="eh"><span>${c.ic} ${c.nm}</span><span class="st">${done?'분석 완료':'분석 필요'}</span></div><div class="eb">${rawText(c.k)}<div class="res">${resultText(c.k)}</div><button class="act">분석하기</button></div>`;
+    d.innerHTML=`<div class="eh"><span>${c.ic} ${c.nm}</span><span class="st">${G.shared&&G.shared.has(c.k)?'🛰️ 공동 단서':done?'분석 완료':'분석 필요'}</span></div><div class="eb">${rawText(c.k)}<div class="res">${resultText(c.k)}</div><button class="act">분석하기</button></div>`;
     const btn=d.querySelector('.act'); if(btn)btn.onclick=()=>analyze(c.k);
     g.appendChild(d);
   });
@@ -2282,7 +2343,7 @@ function renderDash(d){
     .map(([k,v,u])=>`<div class="dStat"><span>${k}</span><b>${v}<small>${u}</small></b></div>`).join('');
   // 조별 점수
   const teams={};P.forEach(p=>{(teams[p.team]=teams[p.team]||[]).push(p)});
-  const tScore=Object.entries(teams).map(([t,a])=>[t,a.reduce((s,p)=>s+p.score,0),a.length]).sort((a,b)=>b[1]-a[1]);
+  const tScore=Object.entries(teams).map(([t,a])=>[t,Math.round(a.reduce((s,p)=>s+p.score,0)/a.length),a.length]).sort((a,b)=>b[1]-a[1]);
   const mx=Math.max(1,...tScore.map(x=>x[1]));
   $('#dRank').innerHTML=tScore.length?tScore.map(([t,s,n],i)=>`<div class="bar"><span class="lb">${i<3?['🥇','🥈','🥉'][i]:''} ${t}조</span><span class="tr"><i style="width:${s/mx*100}%"></i></span><span class="v">${s.toLocaleString()}점</span></div>`).join(''):'<div class="srcNote">아직 입장한 조가 없어요.</div>';
   // 단계별 인원
