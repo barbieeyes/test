@@ -377,7 +377,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
 .lsFlow{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}.lsFlow span{background:#e3f4fa;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px;color:#0f6f8c}
 .backTo{position:absolute;left:clamp(12px,2.4vw,28px);top:12px;z-index:5}
 /* 밤하늘 */
-.skyWrap{position:relative;height:min(62vh,560px);min-height:320px;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4);touch-action:none;cursor:grab}
+.skyWrap{position:relative;height:min(62vh,560px);min-height:320px;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4);touch-action:pan-y;cursor:grab}
 .skyWrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .skyHud{position:absolute;left:10px;top:10px;color:#fff;text-shadow:0 1px 4px #000;font-size:12px;font-weight:700;pointer-events:none;background:rgba(3,10,26,.72);border-radius:12px;padding:8px 12px;z-index:2}.skyHud b{display:block;font-family:var(--disp);font-size:34px;color:var(--amber);line-height:1.1;margin-bottom:4px}
 .skyDir{position:absolute;right:10px;top:10px;display:flex;gap:4px}.skyDir button{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.35);font-weight:900;color:#fff}.skyDir button.on{background:var(--teal);color:#063a52;border-color:var(--teal)}
@@ -516,7 +516,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
 .lampCnt{font-weight:900;color:#0d4a66;background:#e3f4fb;border-radius:12px;padding:6px 10px;white-space:nowrap}
 .lampBar{height:8px;border-radius:4px;background:#d9ecf5;margin:10px 0;overflow:hidden}.lampBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),#ffd76a);transition:width .4s}
 .lampPic{position:relative;border-radius:14px;overflow:hidden;background:#0d1b33;aspect-ratio:4/3;max-height:50vh;width:100%;cursor:zoom-in;box-shadow:inset 0 0 0 2px rgba(63,214,232,.35)}
-.lampPic canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}.lampPic{cursor:grab}
+.lampPic canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.lampPic{cursor:grab}
 .lampHint{position:absolute;left:8px;top:8px;background:rgba(3,10,26,.78);color:#ffe08a;font-size:12px;font-weight:800;padding:4px 9px;border-radius:10px}
 .lampZoom{position:absolute;right:8px;top:8px;background:rgba(3,10,26,.7);color:#cfe9f5;font-size:11px;padding:3px 8px;border-radius:9px}
 .lampTxt{font-size:clamp(16px,1.8vw,19px);line-height:1.55;margin:10px 2px;color:#123a52;font-weight:600;min-height:3.1em}
@@ -2317,9 +2317,11 @@ const LAMP=[
  ['전구 넣기','조각이 1개 남았을 때, 열린 구멍으로 전구를 넣어요.',29],
  ['구멍 닫기','남은 조각 1개로 구멍을 닫아요. 30개 모두 연결!',30],
  ['불 켜기, 완성!','전구 줄을 꽂아 불을 켜면 별빛 조명 완성!',30]];
-let LS={i:0,done:0};
-try{Object.assign(LS,JSON.parse(localStorage.getItem('hsLamp')||'{}'))}catch(e){}
-function lampSave(){try{localStorage.setItem('hsLamp',JSON.stringify(LS))}catch(e){}PR.lamp=LS.done;ping(null,true)}
+let LS={i:0,done:0},lampKeyNow='';
+const lampKey=()=>'hsLamp:'+(ME?ME.team+'|'+ME.name:'');
+function lampLoad(){const k=lampKey();if(k===lampKeyNow)return;lampKeyNow=k;LS={i:0,done:0};try{Object.assign(LS,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){}LS.i=Math.max(0,Math.min(14,LS.i|0));LS.done=Math.max(0,Math.min(15,LS.done|0));PR.lamp=LS.done}
+lampLoad();
+function lampSave(){try{localStorage.setItem(lampKey(),JSON.stringify(LS))}catch(e){}PR.lamp=LS.done;ping(null,true)}
 /* 30조각 볼 조명 3D 그림 — 정이십면체 모서리 30개 = 조각 30개 */
 const L3=(()=>{
   const s5=Math.sqrt(5),V=[[0,1,0]];
@@ -2461,7 +2463,7 @@ function orbLoop(t){
     g.restore()});
   g.globalAlpha=1;
 }
-setTab=(f=>function(t){const r=f(t);if(t==='t8'){renderLamp();if(!orbRaf)orbRaf=requestAnimationFrame(orbLoop)}return r})(setTab);
+setTab=(f=>function(t){const r=f(t);if(t==='t8'){lampLoad();renderLamp();if(!orbRaf)orbRaf=requestAnimationFrame(orbLoop)}return r})(setTab);
 $$('#tabs button').forEach(b=>b.onclick=()=>{beep('x');setTab(b.dataset.tab)});
 renderLamp();
 /* =========================================================
