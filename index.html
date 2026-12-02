@@ -336,6 +336,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
 .hzTable div{background:#eef8fc;border-radius:8px;padding:5px 2px;color:#174a62;font-weight:700}
 .hzTable b{display:block;color:#0d3550}
 @media (max-width:860px){.mWrap{grid-template-columns:minmax(0,1fr)}.starStage{min-height:240px}.hzTable{grid-template-columns:repeat(4,1fr)}}
+.skipBtn{display:block;margin:10px auto 0;padding:10px 18px;border-radius:12px;border:2px dashed #9ab;background:#fff;color:#3f6f86;font-weight:900;font-size:15px}
 .wsTotal{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:#e8f7fb;color:#0b3d55;font-size:15px;text-align:center}.wsTotal b{font-size:18px}
 #finalRank{position:fixed;inset:0;z-index:90;display:none;background:radial-gradient(ellipse at 50% 0%,#1d3d78 0%,#081430 60%,#040a1a 100%);color:#fff;overflow:auto;padding:28px 18px 40px}#finalRank.on{display:block}
 .frWrap{max-width:1100px;margin:0 auto;text-align:center}.frTag{display:inline-block;background:#f3c35a;color:#3a2700;font-weight:900;border-radius:99px;padding:6px 16px;font-size:15px}
@@ -948,6 +949,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
       <div class="q" id="lmQ"></div>
       <div class="holdBar"><i id="lmHold"></i></div>
       <div class="srcRow" id="lmSrc"></div>
+      <button class="skipBtn" id="lmSkip">⏭ 센서가 안 돼요 · 넘어가기</button>
       <div id="lmCtl"></div>
       <div class="srcNote" id="lmNote"></div>
       <div class="sci"><b>📏 등급과 밝기</b><br>빛이 셀수록 <b>등급 숫자가 작아져요</b>. 교실 형광등 아래는 약 <b>0등급</b>!</div>
@@ -966,6 +968,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
       <div class="noteRow" id="smRow"></div>
       <div class="bigNote"><div class="hz" id="smHz">392 Hz</div><div class="sol" id="smSol"></div></div>
       <div class="srcRow" style="justify-content:center"><button id="smMic">🎤 소리 센서 켜기</button><button id="smPlay">🔈 이 음 들어보기</button><button id="smHint">💡 계이름 힌트</button></div>
+      <button class="skipBtn" id="smSkip">⏭ 센서가 안 돼요 · 넘어가기</button>
       <div class="srcNote" id="smNote" style="text-align:center"></div>
     </div>
     <div class="mCard">
@@ -1940,6 +1943,9 @@ function renderXylo(){
 }
 function tone(f,dur=.8){try{if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();const t=AC2.currentTime,o=AC2.createOscillator(),o2=AC2.createOscillator(),g=AC2.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;const g2=AC2.createGain();g2.gain.value=.15;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);o2.connect(g2).connect(g);g.connect(AC2.destination);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}catch(e){}}
 let smListen=6;function renderListen(){const b=$('#smPlay');if(b){b.textContent=`🔈 이 음 들어보기 (${smListen}번 남음)`;b.disabled=smListen<=0;b.style.opacity=smListen<=0?.45:1}}
+
+$('#lmSkip').onclick=()=>{if(lmDoneF)return;lmDoneF=true;try{stopSensors()}catch(e){}stageClear('빛 센서 미션 통과','센서 없이 넘어갔어요 (보너스 점수 없음)','L',goS2)};
+$('#smSkip').onclick=()=>{if(smDoneF)return;smDoneF=true;try{stopMic()}catch(e){}stageClear('소리 센서 미션 통과','숨은 노래: 반짝반짝 작은 별 (보너스 점수 없음)','S',()=>playCine('finale',win))};
 $('#smPlay').onclick=()=>{const n=SEQ[smIdx];if(!n)return;if(smListen<=0){toast('들어보기를 다 썼어요<small>진동수 표를 보고 맞혀 봐요!</small>',1500);return}smListen--;tone(NOTES[n]);renderListen()};
 $('#smHint').onclick=()=>{if(!smHint){smHint=true;setScore(-20);renderSm()}};
 function hearNote(n,fromKey){
