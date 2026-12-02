@@ -1,0 +1,553 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한강중 별자리 탐험대 1부 수업 슬라이드</title><style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+:root{--dark:#071433;--light:#F2F6FB;--gold:#FFD76A;--cyan:#3FD6E8;--soft:#C9DBEE;--card:#12284D;--pink:#FF8FA3;--violet:#B7A4FF}
+section{padding:128px;background:#071433;color:#F2F6FB;font-family:'Noto Sans KR',Arial,sans-serif;font-size:36px;line-height:1.4}
+section h1,section h2,section h3{font-family:'Jua','Noto Sans KR',Arial,sans-serif;font-weight:400;margin:0}
+.bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.chip{display:inline-block;align-self:flex-start;background:#3FD6E8;color:#071433;font-weight:900;font-size:26px;letter-spacing:3px;border-radius:40px;padding:6px 26px;margin:0 0 20px}
+.chip.gold{background:#FFD76A}.chip.pink{background:#FF8FA3}.chip.violet{background:#B7A4FF}
+.title{font-size:80px;line-height:1.15;color:#F2F6FB}
+.title em,.big em{font-style:normal;color:#FFD76A}
+.big{font-size:120px;line-height:1.1}
+.lead{font-size:36px;color:#C9DBEE;margin:16px 0 0}
+.col{display:flex;flex-direction:column}
+.row{display:flex;gap:40px;align-items:center}
+.phones{display:flex;gap:36px;justify-content:center;align-items:flex-start;margin-top:30px}
+.phone{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone img{border-radius:28px;border:5px solid #2A4F7C;box-shadow:0 18px 50px rgba(0,0,0,.55);object-fit:contain;background:#0B1C3E}
+.phone h3{font-size:36px;color:#FFD76A;text-align:center}
+.phone p{font-size:26px;color:#C9DBEE;text-align:center;margin:0}
+.rise{animation:rise .6s ease-out both}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}.d5{animation-delay:.75s}.d6{animation-delay:.9s}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.glow{animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 20px rgba(255,215,106,.4))}to{filter:drop-shadow(0 0 70px rgba(255,215,106,.9))}}
+/* timeline */
+.tl{display:flex;gap:18px;margin-top:50px;align-items:stretch}
+.tl .blk{border-radius:32px;padding:44px 16px 36px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#071433;text-align:center}
+.tl .ic{font-size:84px;line-height:1}
+.tl .tm{font-size:26px;font-weight:900;color:#2C3E5C;margin:0}
+.tl h3{font-size:44px;color:#071433;line-height:1.15}
+/* quiz */
+.qnum{font-family:'Jua',sans-serif;font-size:36px;color:#FFD76A;margin:0 0 6px}
+.q{font-size:72px;line-height:1.2;color:#F2F6FB}
+.opts{display:flex;gap:60px;justify-content:center;margin-top:44px}
+.opt{width:640px;background:#12284D;border:4px solid #3A6196;border-radius:44px;padding:36px 30px 34px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.opt .ab{width:96px;height:96px;border-radius:50%;background:#3FD6E8;color:#071433;font-family:'Jua',sans-serif;font-size:60px;line-height:96px;text-align:center}
+.opt.b .ab{background:#FFD76A}
+.opt h3{font-size:52px;color:#F2F6FB;text-align:center}
+.vis{height:220px;display:flex;align-items:center;justify-content:center;gap:24px}
+.star{border-radius:50%}
+.emo{font-size:180px;line-height:1}
+.hint{position:absolute;left:128px;bottom:26px;width:1664px;text-align:center;font-size:30px;color:#C9DBEE}
+.hint b{color:#FFD76A}
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:40px}
+.role{background:#12284D;border:4px solid var(--c);border-radius:40px;padding:44px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.role .ic{font-size:120px;line-height:1}
+.role h3{font-size:48px;color:var(--c)}
+.role p{font-size:30px;color:#DCEBFA;margin:0}
+.say{margin-top:44px;text-align:center;font-size:40px;font-weight:700;color:#FFE9A8}
+/* map */
+.map{display:flex;gap:22px;justify-content:center;margin-top:24px;align-items:flex-start}
+.stn{display:flex;flex-direction:column;align-items:center;gap:10px;width:300px}
+.stn img{width:270px;height:500px;border-radius:24px;border:4px solid #2A4F7C;object-fit:cover;object-position:top;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.tag{background:#3FD6E8;color:#071433;font-weight:900;font-size:24px;border-radius:20px;padding:2px 16px}
+.stn h3{font-size:38px;color:#F2F6FB;text-align:center}
+.stn p{font-size:24px;color:#C9DBEE;margin:0;text-align:center}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:44px}
+.rule{background:#12284D;border-radius:40px;padding:48px 30px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;border:4px solid #3A6196}
+.rule .ic{font-size:130px;line-height:1}
+.rule h3{font-size:50px;color:#FFD76A}
+.rule p{font-size:30px;color:#DCEBFA;margin:0}
+.help{margin-top:40px;background:rgba(63,214,232,.14);border:3px dashed #3FD6E8;border-radius:30px;padding:22px 34px;font-size:32px;color:#E8F6FF;text-align:center}
+/* answers */
+.ans{display:flex;flex-direction:column;gap:18px;margin-top:30px}
+.an{display:grid;grid-template-columns:100px 1fr 560px;gap:24px;align-items:center;background:#12284D;border-radius:30px;padding:18px 30px}
+.an .n{font-family:'Jua',sans-serif;font-size:56px;color:#FFD76A;text-align:center}
+.an h3{font-size:40px;color:#F2F6FB;font-family:'Noto Sans KR',sans-serif;font-weight:700}
+.an p{font-size:28px;color:#C9DBEE;margin:4px 0 0}
+.an .r{font-family:'Jua',sans-serif;font-size:44px;color:#071433;background:#FFD76A;border-radius:24px;padding:10px 20px;text-align:center}
+.an.fragment .r{opacity:0}
+.an.fragment.visible .r{opacity:1}
+/* lamp */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-top:30px}
+.stp{background:#FFF6DC;border-radius:30px;padding:26px 14px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.stp .ic{font-size:72px;line-height:1}
+.stp h3{font-size:36px;color:#071433}
+.stp p{font-size:24px;color:#5A4A1E;margin:0}
+.count{font-family:'Jua',sans-serif;font-size:300px;line-height:1;color:#FFD76A;text-shadow:0 0 60px rgba(255,215,106,.6)}
+.learn{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:40px}
+.ln{background:#12284D;border:3px solid #3A6196;border-radius:36px;padding:40px 16px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ln .ic{font-size:100px;line-height:1}
+.ln h3{font-size:42px;color:#FFD76A}
+.ln p{font-size:28px;color:#DCEBFA;margin:0}
+
+section.tight{padding:72px 128px 48px}
+.tl{flex:1}
+.tl .ic{font-size:130px}.tl h3{font-size:56px}.tl .tm{font-size:30px}
+.opt{width:740px}.vis{height:260px}.emo{font-size:230px}
+.q{font-size:76px}
+.role{padding:60px 20px}.role .ic{font-size:150px}.role h3{font-size:54px}.role p{font-size:34px}
+.rule{padding:60px 30px}.rule .ic{font-size:160px}.rule h3{font-size:58px}.rule p{font-size:34px}
+.ln{padding:56px 16px}.ln .ic{font-size:130px}.ln h3{font-size:48px}.ln p{font-size:32px}
+.stn{width:300px}.stn img{width:300px;height:580px}.stn h3{font-size:42px}.stn p{font-size:26px}
+.phone h3{font-size:42px}.phone p{font-size:28px}
+.say{font-size:46px}
+.help{font-size:34px}
+.stp .ic{font-size:84px}.stp h3{font-size:40px}.stp p{font-size:26px}
+
+.roles{margin-top:56px}.role{padding:80px 20px}
+
+.pstep{font-size:34px;color:#E8F6FF;background:#12284D;border:3px solid #3A6196;border-radius:24px;padding:14px 26px;margin:0}
+.pstep b{color:#FFD76A}
+.tl .blk{justify-content:center}.roles{margin-top:70px}.role{padding:100px 20px}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:44px}
+.tip2{display:flex;gap:28px;align-items:center;background:#12284D;border:4px solid var(--c);border-radius:36px;padding:58px 40px}
+.tip2 .ic{font-size:120px;line-height:1}
+.tip2 .tx{display:flex;flex-direction:column;gap:10px;flex:1}
+.tip2 h3{font-size:44px;color:var(--c)}
+.tip2 .rl{font-size:36px;color:#F2F6FB;margin:0;font-weight:700}
+.tip2 .rl b{color:#FFD76A}
+.tip2 .ex{font-size:28px;color:#C9DBEE;margin:0;line-height:1.45}
+.tip2 .ex b{color:#FFFFFF}
+.nmbar{display:flex;justify-content:space-between;border-radius:16px;padding:10px 16px;background:linear-gradient(90deg,#4F7BFF,#9FD2FF,#FFE066,#FF9C3C,#FF5A3C);font-size:24px;font-weight:900;color:#071433}
+
+.q4grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-top:34px}
+.q4grid.g3{grid-template-columns:repeat(3,1fr)}
+.q4grid.g2 .optc,.q4grid.g3 .optc{flex-direction:column;justify-content:center;padding:34px 20px;gap:14px}
+.optc{display:flex;align-items:center;gap:24px;background:#12284D;border:4px solid #3A6196;border-radius:32px;padding:40px 36px}
+.optc .ob{flex:0 0 auto;width:76px;height:76px;border-radius:50%;background:#3FD6E8;color:#071433;font-family:'Jua',sans-serif;font-size:46px;line-height:76px;text-align:center}
+.optc .oi{font-size:64px;line-height:1}
+.optc h3{font-size:48px;color:#F2F6FB}
+.optc.right.fragment{opacity:1;visibility:visible}
+.optc.right.fragment.visible{background:#FFD76A;border-color:#FFF1B8;box-shadow:0 0 60px rgba(255,215,106,.7)}
+.optc.right.fragment.visible h3{color:#071433}
+.optc.right.fragment.visible .ob{background:#071433;color:#FFD76A}
+.fact{margin-top:28px;background:rgba(255,215,106,.14);border:3px solid #FFD76A;border-radius:28px;padding:20px 30px;font-size:32px;color:#F2F6FB;line-height:1.45}
+.fact b{color:#FFD76A}
+.awards{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:44px}
+.aw{background:#12284D;border:4px solid #FFD76A;border-radius:40px;padding:56px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.aw .ic{font-size:140px;line-height:1}
+.aw h3{font-size:58px;color:#FFD76A}
+.aw p{font-size:32px;color:#DCEBFA;margin:0}
+.aw small{font-size:26px;color:#9FC3DA}
+.hows{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:40px}
+.hw{position:relative;background:#FFF6DC;border-radius:34px;padding:50px 14px 36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hw .hn{position:absolute;top:-26px;left:50%;margin-left:-28px;width:56px;height:56px;border-radius:50%;background:#071433;color:#FFD76A;font-family:'Jua',sans-serif;font-size:36px;line-height:56px}
+.hw .ic{font-size:100px;line-height:1}
+.hw h3{font-size:40px;color:#071433}
+.hw p{font-size:26px;color:#5A4A1E;margin:0}
+.q4grid{gap:30px 44px;margin-top:44px}
+.optc{padding:52px 40px}
+.optc .ob{width:92px;height:92px;line-height:92px;font-size:54px}
+.optc .oi{font-size:84px}
+.optc h3{font-size:56px}
+.q4grid.g2 .optc,.q4grid.g3 .optc{padding:56px 24px;gap:22px}
+.fact{font-size:36px;padding:26px 34px;margin-top:34px}
+
+.btns{margin:0;font-size:32px;line-height:1.2}
+.btns .btn{display:inline-block;background:#3FD6E8;color:#071433;font-weight:900;text-decoration:none;border-radius:40px;padding:16px 34px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btns .btn.gold{background:#FFD76A}
+
+/* v6 quiz reveal */
+.quizS .fact.qf{position:absolute;left:128px;width:1664px;bottom:20px;margin:0;box-sizing:border-box;background:#132e57;text-align:center}
+.quizS:has(.fact.qf.visible) .hint{opacity:0}
+.quizS:has(.optc.right.visible) .optc:not(.right){opacity:.35;transform:scale(.97)}
+.quizS .optc{transition:opacity .35s,transform .35s,background .35s}
+.quizS .q4grid.g3 .optc h3{font-size:44px}
+.planG{display:flex;align-items:stretch;gap:20px;margin-top:50px}
+.planG .arr{align-self:center;font-size:70px;color:#FFD76A}
+.pl{flex:1;position:relative;background:#12284D;border:5px solid var(--c);border-radius:44px;padding:56px 24px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pl .no{position:absolute;top:-34px;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:var(--c);color:#071433;font-family:'Jua',sans-serif;font-size:44px;line-height:68px}
+.pl .ic{font-size:130px;line-height:1}
+.pl h3{font-size:56px;color:var(--c)}
+.pl p{font-size:36px;color:#DCEBFA;margin:0;line-height:1.4}
+.pl p b{color:#fff}
+.pl .tm{margin-top:auto;font-family:'Jua',sans-serif;font-size:32px;color:#071433;background:var(--c);border-radius:20px;padding:6px 20px}
+
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden}
+#stage>section:not(.cur){display:none!important}
+#stage>section>*:not(.bg):not(.hint):not(.qf){position:relative}
+aside{display:none!important}
+.fragment{opacity:0;transition:opacity .4s}.fragment.visible{opacity:1}
+#hud{position:fixed;right:14px;bottom:10px;color:#fff8;font:14px sans-serif;z-index:9;user-select:none}
+#hud button{background:#fff2;color:#fff;border:0;border-radius:8px;padding:6px 12px;margin-left:6px;font-size:16px;cursor:pointer}
+</style></head><body><div id="stage"><section id="cover" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<img class="glow pop" src="/slides/a/958a5381e9.png" alt="빛나는 별 조명" style="position:absolute;right:70px;top:220px;width:640px;height:640px;object-fit:contain">
+<div class="col" style="width:1060px;margin-top:120px">
+<p class="chip rise">HANGANG STARLIGHT · 한강중 별자리 탐험대</p>
+<h1 class="big rise d1">사라진 <em>별빛</em>을<br>찾아라!</h1>
+<p class="lead rise d2">별과 함께 신나게! 휴대폰 미션으로 별의 비밀을 풀고, 내 손으로 빛나는 별 조명을 만들어요.</p>
+<p class="lead rise d3" style="color:#FFD76A;font-weight:700">2026. 12. 2.(수) 15:30 ~ 17:00 · 과학 1실</p>
+</div>
+<div class="btnbar" style="position:absolute;left:128px;bottom:64px;width:1300px">
+<p class="btns"><a class="btn" href="https://hangang-starlight.vercel.app">📱 앱 열기</a> <a class="btn gold" href="https://hangang-starlight.vercel.app/worksheet.pdf">📝 학생 활동지</a> <a class="btn" href="https://hangang-starlight.vercel.app/trailer.mp4">🎬 예고편 영상</a></p>
+</div>
+<aside>아래 버튼: 📱 앱(대시보드는 조 "선생님" + 교사 코드 2144) · 📝 학생 활동지 PDF(인쇄·화면용) · 🎬 예고편 영상(인터넷 안 될 때 대비해 미리 열어 두기). 오늘 진행: 자리 찾기 → 예고편 → 뉴스 퀴즈 → 예고 퀴즈 → 앱 입장 → 미션 → 정답·시상 → 조명 → 점등식.</aside>
+</section>
+<section id="teams" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip gold">STEP 0 · 자리 찾기</p>
+<h2 class="title" style="font-size:64px">내 조를 찾아 <em>같은 번호 책상</em>에 앉아요</h2>
+<img class="rise d1" src="/slides/a/55267f652a.jpg" alt="1조부터 9조까지 조편성과 자리" style="width:1174px;height:830px;object-fit:contain;position:absolute;left:373px;top:226px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+<aside>1~3조 1학년, 4~8조 2학년, 9조 3학년. 앱 로그인할 때 이 조 번호를 골라요.</aside>
+</section>
+<section id="video" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="col" style="align-items:center">
+<p class="chip pink">🎬 미션 예고편 · 1분</p>
+<img src="/slides/a/5a43190b7c.jpg" data-video="/trailer.mp4" data-video-sound="on" data-video-start="click" alt="오늘 수업을 소개하는 오프닝 영상" style="width:1580px;height:889px;border-radius:36px;border:6px solid #3FD6E8;box-shadow:0 0 80px rgba(63,214,232,.35);object-fit:cover">
+</div>
+<aside>화면을 한 번 클릭하면 소리와 함께 재생돼요(교실 스피커 볼륨 크게!). 예고편 흐름: 별빛이 사라진 사건 → 범인은 별 → 단서는 빛 속에 → 역할 4개(3명 조도 OK) → 폰을 붙이는 팀 퍼즐 → 미션 5관문 → 배우는 과학 5가지 → 별빛 조명 만들기와 점등 → 앱 접속 3단계 → 15:30~17:00 → 타이틀 → 사전 퀴즈 시작.</aside>
+</section>
+<section id="plan" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip">오늘 우리가 하는 일</p>
+<h2 class="title" style="font-size:72px">딱 <em>3가지</em>만 기억해요!</h2>
+<div class="planG">
+<div class="pl pop d1" style="--c:#FFD76A"><div class="no">1</div><div class="ic">🏆</div><h3>우주 퀴즈</h3><p>문제 보고 <b>활동지에 적기</b><br>→ 바로 정답 확인!</p><span class="tm">15:35 · 12분</span></div>
+<div class="arr rise d2">➜</div>
+<div class="pl pop d3" style="--c:#3FD6E8"><div class="no">2</div><div class="ic">🔍</div><h3>앱으로 별빛 수사</h3><p>조원과 단서를 모아<br><b>범인 별</b>을 잡아요</p><span class="tm">15:47 · 18분</span></div>
+<div class="arr rise d4">➜</div>
+<div class="pl pop d5" style="--c:#FF8FA3"><div class="no">3</div><div class="ic">💡</div><h3>별빛 조명 만들기</h3><p>내 손으로 만든 별에<br><b>불 켜기!</b></p><span class="tm">16:05 · 55분</span></div>
+</div>
+<p class="say rise d6">준비물: <span style="color:#FFD76A">휴대폰 📱 + 활동지 📝 + 연필 ✏️</span></p>
+<aside>예고편만 보면 무엇을 하는지 헷갈려해요. 이 장에서 오늘 할 일 3가지를 손가락으로 1, 2, 3 세며 짚어 주세요.</aside>
+</section>
+<section id="today" class="tight" data-transition="fade" style="display:flex;flex-direction:column">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip">TODAY</p>
+<h2 class="title">오늘 90분, <em>과학으로 즐기는 시간</em></h2>
+<div class="tl">
+<div class="blk rise d1" style="flex:8;background:#9FD8EE"><div class="ic">🎬</div><p class="tm">15:30</p><h3>예고편</h3></div>
+<div class="blk rise d2" style="flex:14;background:#FFD76A"><div class="ic">🏆</div><p class="tm">15:35 · 12분</p><h3>우주<br>퀴즈</h3></div>
+<div class="blk rise d3" style="flex:17;background:#3FD6E8"><div class="ic">🔍</div><p class="tm">15:47 · 18분</p><h3>입장 · 팀 퍼즐<br>별빛 수사 미션</h3></div>
+<div class="blk rise d4" style="flex:33;background:#FF8FA3"><div class="ic">💡</div><p class="tm">16:05 · 45분</p><h3>별빛 조명<br>만들기</h3></div>
+<div class="blk rise d5" style="flex:16;background:#C7B8FF"><div class="ic">🏅</div><p class="tm">16:50 · 10분</p><h3>점등식<br>최종 순위</h3></div>
+</div>
+<aside>별빛 수사는 10분이면 충분해요. 가장 긴 시간은 조명 만들기(45분). 강의는 거의 없고 앱이 진행해요.</aside>
+</section>
+<section id="newsgo" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="col" style="align-items:center;text-align:center;margin-top:60px">
+<div class="emo pop">🏆</div>
+<h2 class="big rise d1" style="margin-top:10px;font-size:110px">우주 뉴스 <em>퀴즈쇼</em></h2>
+<p class="lead rise d2" style="font-size:42px">요즘 진짜 우주에서 일어난 일, 우리 조는 얼마나 알까?</p>
+<div class="row rise d3" style="justify-content:center;gap:24px;margin-top:40px">
+<p class="pstep"><b>①</b> 조원끼리 10초 의논</p><p class="pstep"><b>②</b> 활동지에 우리 조 답 적기</p><p class="pstep"><b>③</b> 클릭하면 바로 정답! · 1등 조 상품</p>
+</div></div>
+<aside>6문제 조별 대결. 문제마다 10초 의논 → 활동지 1쪽에 번호 적기 → 클릭하면 정답 칸이 빛나요. 칠판에 1~9조 칸을 그려 맞힌 문제마다 별을 하나씩 그려 주세요.</aside>
+</section>
+<section id="n1" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">📰 우주 뉴스 퀴즈 1 / 6 · 조별 대결</p>
+<h2 class="q" style="font-size:64px">2026년 4월, 54년 만에 사람이 <span style="color:#FFD76A">달</span>에 다녀왔어요. 이 미션은?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">①</span><span class="oi">🚀</span><h3>아폴로 18호</h3></div><div class="optc pop d2 right fragment"><span class="ob">②</span><span class="oi">🌕</span><h3>아르테미스 II</h3></div><div class="optc pop d3"><span class="ob">③</span><span class="oi">🇰🇷</span><h3>누리호 5차</h3></div><div class="optc pop d4"><span class="ob">④</span><span class="oi">🛸</span><h3>스타십 1호</h3></div></div>
+<p class="hint">✏️ 조원과 10초 의논 → <b>활동지 1쪽</b>에 번호 적기 → 클릭하면 바로 정답!</p>
+<div class="fact qf fragment">✅ <b>정답 ② 아르테미스 II</b> · 우주비행사 4명이 달을 돌아오며 사람이 가장 멀리 간 기록을 세웠어요.</div>
+<aside>조별 10초 의논 → 활동지에 번호 적기 → 클릭 한 번이면 정답 칸이 노랗게 빛나고 설명이 나와요. 맞힌 조는 손! 칠판에 별 하나씩 그려 주세요.</aside>
+</section>
+<section id="artemis" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="col" style="align-items:center">
+<p class="chip pink">🎥 진짜 뉴스 · 아르테미스 II (MBC 뉴스 · 약 2분)</p>
+<div style="width:1460px;height:822px;border-radius:30px;overflow:hidden;border:6px solid #3FD6E8;box-shadow:0 0 70px rgba(63,214,232,.35);background:#000"><iframe src="https://www.youtube-nocookie.com/embed/P8IepADsKeI?rel=0" title="아르테미스 2호 뉴스 영상" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<p class="btns" style="margin-top:22px"><a class="btn" href="https://www.youtube.com/watch?v=P8IepADsKeI">▶ 유튜브에서 크게 보기</a></p>
+</div>
+<aside>사람이 처음으로 달의 뒷면을 눈으로 본 아르테미스 II 뉴스(1분 58초). 화면 안 영상이 재생되지 않으면 아래 버튼으로 유튜브에서 열어 전체 화면으로 보여 주세요. 영상 뒤에 "그럼 달까지는 얼마나 멀까?" 질문으로 다음 문제로 넘어가요.</aside>
+</section>
+<section id="nd1" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">📰 우주 뉴스 퀴즈 2 / 6 · 조별 대결</p>
+<h2 class="q" style="font-size:64px">아르테미스 II가 다녀온 <span style="color:#FFD76A">달</span>, 지구에서 얼마나 멀까?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">①</span><span class="oi">🚗</span><h3>약 3,800 km</h3></div><div class="optc pop d2"><span class="ob">②</span><span class="oi">✈️</span><h3>약 3만 8천 km</h3></div><div class="optc pop d3 right fragment"><span class="ob">③</span><span class="oi">🌕</span><h3>약 38만 km</h3></div><div class="optc pop d4"><span class="ob">④</span><span class="oi">☀️</span><h3>약 1억 5천만 km</h3></div></div>
+<p class="hint">✏️ 조원과 10초 의논 → <b>활동지 1쪽</b>에 번호 적기 → 클릭하면 바로 정답!</p>
+<div class="fact qf fragment">✅ <b>정답 ③ 약 38만 km</b> · 달까지는 약 <b>38만 km</b>! 지구를 30바퀴쯤 도는 거리, 빛으로는 약 <b>1.3초</b>예요. (④는 태양까지)</div>
+<aside>조별 10초 의논 → 활동지에 번호 적기 → 클릭하면 정답 칸이 빛나고 설명이 나와요. 맞힌 조는 칠판에 별 하나!</aside>
+</section>
+<section id="nd2" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">📰 우주 뉴스 퀴즈 3 / 6 · 조별 대결</p>
+<h2 class="q" style="font-size:64px">태양 다음으로 지구에서 가장 가까운 별 <span style="color:#FFD76A">프록시마 센타우리</span>까지의 거리는?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">①</span><span class="oi">⏱️</span><h3>약 8광분</h3></div><div class="optc pop d2 right fragment"><span class="ob">②</span><span class="oi">⭐</span><h3>약 4광년</h3></div><div class="optc pop d3"><span class="ob">③</span><span class="oi">🌌</span><h3>약 40광년</h3></div><div class="optc pop d4"><span class="ob">④</span><span class="oi">🌠</span><h3>약 400광년</h3></div></div>
+<p class="hint">✏️ 조원과 10초 의논 → <b>활동지 1쪽</b>에 번호 적기 → 클릭하면 바로 정답!</p>
+<div class="fact qf fragment">✅ <b>정답 ② 약 4광년</b> · 빛으로 <b>약 4년(4.2광년)</b> 걸려요. 8광분은 <b>태양</b>까지! 가장 가까운 별도 달보다 1억 배쯤 멀어요.</div>
+<aside>조별 10초 의논 → 활동지에 번호 적기 → 클릭하면 정답 칸이 빛나고 설명이 나와요. 맞힌 조는 칠판에 별 하나! 오늘 미션의 "광년"과 이어져요.</aside>
+</section>
+<section id="n2" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">📰 우주 뉴스 퀴즈 4 / 6 · 조별 대결</p>
+<h2 class="q" style="font-size:64px">2026년 10월 7일, 전남 고흥에서 위성 15기를 싣고 날아간 <span style="color:#FFD76A">우리나라</span> 로켓은?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">①</span><span class="oi">🦅</span><h3>팰컨 9</h3></div><div class="optc pop d2"><span class="ob">②</span><span class="oi">🐉</span><h3>창정</h3></div><div class="optc pop d3 right fragment"><span class="ob">③</span><span class="oi">🇰🇷</span><h3>누리호</h3></div><div class="optc pop d4"><span class="ob">④</span><span class="oi">🗻</span><h3>H3</h3></div></div>
+<p class="hint">✏️ 조원과 10초 의논 → <b>활동지 1쪽</b>에 번호 적기 → 클릭하면 바로 정답!</p>
+<div class="fact qf fragment">✅ <b>정답 ③ 누리호</b> · 우리 기술로 만든 로켓, 누리호 5차 발사 성공!</div>
+<aside>조별 10초 의논 → 활동지에 번호 적기 → 클릭 한 번이면 정답 칸이 노랗게 빛나고 설명이 나와요. 맞힌 조는 손! 칠판에 별 하나씩 그려 주세요.</aside>
+</section>
+<section id="n3" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">📰 우주 뉴스 퀴즈 5 / 6 · 조별 대결</p>
+<h2 class="q" style="font-size:64px">이번 달 13~14일 밤 <span style="color:#FFD76A">쌍둥이자리 유성우</span>! 가장 많을 때 1시간에 별똥별 몇 개?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">①</span><span class="oi">☄️</span><h3>약 5개</h3></div><div class="optc pop d2"><span class="ob">②</span><span class="oi">☄️</span><h3>약 15개</h3></div><div class="optc pop d3 right fragment"><span class="ob">③</span><span class="oi">☄️</span><h3>약 150개</h3></div><div class="optc pop d4"><span class="ob">④</span><span class="oi">☄️</span><h3>약 1,500개</h3></div></div>
+<p class="hint">✏️ 조원과 10초 의논 → <b>활동지 1쪽</b>에 번호 적기 → 클릭하면 바로 정답!</p>
+<div class="fact qf fragment">✅ <b>정답 ③ 약 150개</b> · 14일 새벽 2시쯤이 가장 많아요. 어두운 곳에서 하늘을 넓게 보세요!</div>
+<aside>조별 10초 의논 → 활동지에 번호 적기 → 클릭 한 번이면 정답 칸이 노랗게 빛나고 설명이 나와요. 맞힌 조는 손! 칠판에 별 하나씩 그려 주세요.</aside>
+</section>
+<section id="n4" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">📰 우주 뉴스 퀴즈 6 / 6 · 조별 대결</p>
+<h2 class="q" style="font-size:64px">12월 24일 <span style="color:#FFD76A">크리스마스이브</span>에 뜨는 특별한 달은?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">①</span><span class="oi">🔴</span><h3>블러드문</h3></div><div class="optc pop d2"><span class="ob">②</span><span class="oi">🔵</span><h3>블루문</h3></div><div class="optc pop d3 right fragment"><span class="ob">③</span><span class="oi">🌕</span><h3>슈퍼문</h3></div><div class="optc pop d4"><span class="ob">④</span><span class="oi">🌙</span><h3>초승달</h3></div></div>
+<p class="hint">✏️ 조원과 10초 의논 → <b>활동지 1쪽</b>에 번호 적기 → 클릭하면 바로 정답!</p>
+<div class="fact qf fragment">✅ <b>정답 ③ 슈퍼문</b> · 올해 가장 크게 보이는 보름달이에요.</div>
+<aside>조별 10초 의논 → 활동지에 번호 적기 → 클릭 한 번이면 정답 칸이 노랗게 빛나고 설명이 나와요. 맞힌 조는 손! 칠판에 별 하나씩 그려 주세요.</aside>
+</section>
+<section id="quizgo" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="col" style="align-items:center;text-align:center;margin-top:90px">
+<div class="emo pop">🔍</div>
+<h2 class="big rise d1" style="margin-top:10px;font-size:110px">미션 예고 퀴즈 <em>5문제</em></h2>
+<p class="lead rise d2" style="font-size:42px">활동지 1쪽에 내 답을 ○ → <b style="color:#FFD76A">클릭하면 바로 정답!</b></p>
+<p class="lead rise d3">맞히면 ✔, 틀리면 빨간 펜으로 고쳐 써요. 5개 다 맞히면 <b style="color:#FFD76A">예고 퀴즈왕</b>!</p>
+</div>
+<aside>개인 문제예요. 문제마다 10초 생각 → 활동지에 ○ → 클릭해서 정답과 설명 확인. 5개를 모두 맞힌 학생은 시상 때 손을 들게 해요.</aside>
+</section>
+<section id="q1" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">🔍 미션 예고 퀴즈 1 / 5 · 개인 도전</p>
+<h2 class="q" style="font-size:64px"><span style="color:#FFD76A">시리우스</span>(−1.5등급)와 <span style="color:#FFD76A">북극성</span>(2등급), 더 밝게 보이는 별은?</h2>
+<div class="q4grid g2"><div class="optc pop d1 right fragment"><span class="ob">A</span><span class="oi"><svg width="150" height="150" viewBox="0 0 100 100" style="display:block;margin:0 auto;overflow:visible"><defs><radialGradient id="gq1a" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cfe6ff"/><stop offset="1" stop-color="#7fb2ff"/></radialGradient><radialGradient id="hq1a"><stop offset=".5" stop-color="#cfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#hq1a)"/><circle cx="50" cy="50" r="34" fill="url(#gq1a)"/></svg></span><h3>시리우스</h3></div><div class="optc pop d2"><span class="ob">B</span><span class="oi"><svg width="110" height="110" viewBox="0 0 100 100" style="display:block;margin:0 auto;overflow:visible"><defs><radialGradient id="gq1b" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fff3c4"/><stop offset="1" stop-color="#e8c547"/></radialGradient><radialGradient id="hq1b"><stop offset=".5" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#hq1b)"/><circle cx="50" cy="50" r="34" fill="url(#gq1b)"/></svg></span><h3>북극성</h3></div></div>
+<p class="hint">✏️ <b>활동지 1쪽</b>에 내 답 ○ → 클릭하면 바로 정답! · 💡 미션 <b>빛 센서</b>에서 다시 나와요</p>
+<div class="fact qf fragment">✅ <b>정답 A 시리우스</b> · 등급은 <b>숫자가 작을수록 밝아요</b>. −1.5는 2보다 작으니 시리우스가 더 밝아요!</div>
+<aside>정답 A. 마이너스는 0보다 더 밝다는 뜻.</aside>
+</section>
+<section id="q2" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">🔍 미션 예고 퀴즈 2 / 5 · 개인 도전</p>
+<h2 class="q" style="font-size:64px">가장 <span style="color:#FF8FA3">뜨거운</span> 별은?</h2>
+<div class="q4grid g3"><div class="optc pop d1"><span class="ob">A</span><span class="oi"><svg width="130" height="130" viewBox="0 0 100 100" style="display:block;margin:0 auto;overflow:visible"><defs><radialGradient id="gq2a" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#FF7A5C"/><stop offset="1" stop-color="#C2271A"/></radialGradient><radialGradient id="hq2a"><stop offset=".5" stop-color="#FF7A5C" stop-opacity=".55"/><stop offset="1" stop-color="#FF7A5C" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#hq2a)"/><circle cx="50" cy="50" r="34" fill="url(#gq2a)"/></svg></span><h3>베텔게우스 (빨강)</h3></div><div class="optc pop d2"><span class="ob">B</span><span class="oi"><svg width="130" height="130" viewBox="0 0 100 100" style="display:block;margin:0 auto;overflow:visible"><defs><radialGradient id="gq2b" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#FFE27A"/><stop offset="1" stop-color="#E8A100"/></radialGradient><radialGradient id="hq2b"><stop offset=".5" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#hq2b)"/><circle cx="50" cy="50" r="34" fill="url(#gq2b)"/></svg></span><h3>태양 (노랑)</h3></div><div class="optc pop d3 right fragment"><span class="ob">C</span><span class="oi"><svg width="130" height="130" viewBox="0 0 100 100" style="display:block;margin:0 auto;overflow:visible"><defs><radialGradient id="gq2c" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9fc6ff"/><stop offset="1" stop-color="#2E5BFF"/></radialGradient><radialGradient id="hq2c"><stop offset=".5" stop-color="#9fc6ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fc6ff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#hq2c)"/><circle cx="50" cy="50" r="34" fill="url(#gq2c)"/></svg></span><h3>리겔 (파랑)</h3></div></div>
+<p class="hint">✏️ <b>활동지 1쪽</b>에 내 답 ○ → 클릭하면 바로 정답! · 💡 미션 <b>STAGE 2 · 분광 분석</b>에서 다시 나와요</p>
+<div class="fact qf fragment">✅ <b>정답 C 리겔 (파랑)</b> · 별은 <b>파란색일수록 뜨거워요</b>. 리겔은 약 12,000 K, 태양의 2배쯤!</div>
+<aside>정답 C 리겔.</aside>
+</section>
+<section id="q3" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">🔍 미션 예고 퀴즈 3 / 5 · 개인 도전</p>
+<h2 class="q" style="font-size:64px">550광년 떨어진 <span style="color:#FFD76A">베텔게우스</span>, 그 빛은 언제 출발했을까?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">A</span><span class="oi">📅</span><h3>어제</h3></div><div class="optc pop d2"><span class="ob">B</span><span class="oi">🎖️</span><h3>6·25 전쟁 무렵</h3></div><div class="optc pop d3 right fragment"><span class="ob">C</span><span class="oi">🏯</span><h3>조선 시대</h3></div><div class="optc pop d4"><span class="ob">D</span><span class="oi">🏹</span><h3>고구려 시대</h3></div></div>
+<p class="hint">✏️ <b>활동지 1쪽</b>에 내 답 ○ → 클릭하면 바로 정답! · 💡 미션 <b>STAGE 2 · 시간 탐정</b>에서 다시 나와요</p>
+<div class="fact qf fragment">✅ <b>정답 C 조선 시대</b> · 빛이 550년 걸려 왔으니 2026 − 550 = <b>1476년</b>, 조선 성종 때 출발한 빛!</div>
+<aside>정답 C.</aside>
+</section>
+<section id="q4" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">🔍 미션 예고 퀴즈 4 / 5 · 개인 도전</p>
+<h2 class="q" style="font-size:64px">TV <span style="color:#3FD6E8">리모컨</span>은 어떤 빛으로 TV에 신호를 보낼까?</h2>
+<div class="q4grid g3"><div class="optc pop d1"><span class="ob">A</span><span class="oi">🔴</span><h3>빨간 불빛</h3></div><div class="optc pop d2 right fragment"><span class="ob">B</span><span class="oi">📡</span><h3>적외선</h3></div><div class="optc pop d3"><span class="ob">C</span><span class="oi">🟣</span><h3>자외선</h3></div></div>
+<p class="hint">✏️ <b>활동지 1쪽</b>에 내 답 ○ → 클릭하면 바로 정답! · 💡 미션 <b>STAGE 1 · 빛 버튼</b>에서 다시 나와요</p>
+<div class="fact qf fragment">✅ <b>정답 B 적외선</b> · 리모컨은 <b>눈에 안 보이는 적외선</b>을 써요. 휴대폰 카메라로 보면 깜빡이는 게 보여요!</div>
+<aside>정답 B. 리모컨 버튼을 누르며 휴대폰 카메라로 비추면 깜빡이는 빛이 찍혀요. 바로 시연하면 반응이 커요.</aside>
+</section>
+<section id="q5" class="tight quizS" data-transition="push">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="qnum">🔍 미션 예고 퀴즈 5 / 5 · 개인 도전</p>
+<h2 class="q" style="font-size:64px">도(262 Hz)보다 한 옥타브 높은 <span style="color:#3FD6E8">“높은 도”</span>는 몇 Hz?</h2>
+<div class="q4grid"><div class="optc pop d1"><span class="ob">A</span><span class="oi">🎵</span><h3>131 Hz</h3></div><div class="optc pop d2"><span class="ob">B</span><span class="oi">🎵</span><h3>393 Hz</h3></div><div class="optc pop d3 right fragment"><span class="ob">C</span><span class="oi">🎵</span><h3>524 Hz</h3></div><div class="optc pop d4"><span class="ob">D</span><span class="oi">🎵</span><h3>2,620 Hz</h3></div></div>
+<p class="hint">✏️ <b>활동지 1쪽</b>에 내 답 ○ → 클릭하면 바로 정답! · 💡 미션 <b>소리 센서</b>에서 다시 나와요</p>
+<div class="fact qf fragment">✅ <b>정답 C 524 Hz</b> · 한 옥타브 높아지면 <b>진동수가 2배</b>! 262 × 2 = 524 Hz</div>
+<aside>정답 C.</aside>
+</section>
+<section id="enter" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip">STEP 1 · 앱 입장</p>
+<h2 class="title" style="font-size:64px">hangang-starlight.vercel.app</h2>
+<div class="phones" style="justify-content:flex-start;margin-left:40px">
+<div class="phone rise d1"><img src="/slides/a/2c54ce0bcd.png" alt="① 조 · 이름" style="width:305px;height:660px"><h3>① 조 · 이름</h3><p>조편성의 내 번호, 성까지 이름</p></div>
+<div class="phone rise d2"><img src="/slides/a/fd31cf5c1f.png" alt="② 1차시 → 미션 시작" style="width:305px;height:660px"><h3>② 1차시 → 미션 시작</h3><p>우리 조는 같은 사건 파일</p></div>
+<div class="phone rise d3"><img src="/slides/a/5a04cf4072.png" alt="③ 인원 · 내 자리" style="width:305px;height:660px;object-fit:cover;object-position:top"><h3>③ 인원 · 내 자리</h3><p>자리 번호 = 내 역할</p></div>
+</div>
+<div style="position:absolute;right:110px;top:300px;width:330px;text-align:center"><img src="/slides/a/964c547f73.png" alt="앱 주소 QR 코드" style="width:300px;height:300px;border-radius:20px;object-fit:contain;background:#FFFFFF"><p style="font-size:30px;font-weight:900;color:#FFD76A;margin:12px 0 0">📷 QR로 입장!</p></div>
+<div class="btnbar" style="position:absolute;right:128px;top:72px;width:620px"><p class="btns" style="text-align:right"><a class="btn" href="https://hangang-starlight.vercel.app">📱 앱 열기</a> <a class="btn gold" href="https://hangang-starlight.vercel.app/worksheet.pdf">📝 활동지</a></p></div>
+<aside>크롬이나 사파리로 열어요(카카오톡 안 브라우저는 X). 사건 파일 번호는 선생님이 정해 주세요(예: 01번).</aside>
+</section>
+<section id="roles" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip">STEP 2 · 내 역할</p>
+<h2 class="title">자리 번호가 정해 주는 <em>내 역할</em></h2>
+<div class="roles">
+<div class="role pop d1" style="--c:#FF8FA3"><div class="ic">🌈</div><h3>분광 분석가</h3><p>별빛 색으로<br>온도를 알아내요</p></div>
+<div class="role pop d2" style="--c:#FFD76A"><div class="ic">📏</div><h3>등급 분석가</h3><p>밝기로<br>거리를 비교해요</p></div>
+<div class="role pop d3" style="--c:#3FD6E8"><div class="ic">⏳</div><h3>시간 탐정</h3><p>빛이 출발한 해로<br>거리를 재요</p></div>
+<div class="role pop d4" style="--c:#B7A4FF"><div class="ic">🗺️</div><h3>목격 기록원</h3><p>증언으로<br>계절을 알아내요</p></div>
+</div>
+<p class="say rise d5">3명 조도 <span style="color:#7FE8F3">모두 역할 1개씩!</span> 🛰️ 목격 증언은 본부가 공동 단서로 보내 줘요</p>
+<aside>앱에서 조 인원(3명/4명)과 내 자리(왼쪽부터 1~4번)를 누르면 역할이 자동으로 정해져요. 3명 조도 각자 역할 1개씩. 남는 목격 증언(계절)은 본부 공동 단서로 모든 조원 폰에 자동으로 들어가요. 조별 점수는 조원 평균이라 3명 조와 4명 조가 공평하게 겨뤄요.</aside>
+</section>
+<section id="puzzle" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip pink">STEP 2-1 · 팀 퍼즐</p>
+<h2 class="title" style="font-size:64px">폰을 나란히 놓으면 <em>별자리가 완성!</em></h2>
+<img class="rise d1" src="/slides/a/02a1815528.png" alt="세 조원의 폰 화면을 나란히 놓아 이어진 별자리" style="width:1330px;height:540px;object-fit:contain;display:block;margin:26px auto 0;border-radius:26px">
+<div class="row rise d2" style="justify-content:center;gap:28px;margin-top:26px">
+<p class="pstep"><b>①</b> 자리 번호 순서대로 나란히</p>
+<p class="pstep"><b>②</b> 무슨 별자리인지 의논</p>
+<p class="pstep"><b>③</b> 정답이면 조 이름 + 100점</p>
+</div>
+<aside>내 자리 번호를 누르면 퍼즐이 자동으로 열려요. 각 폰에는 별자리의 일부만 보여서, 폰을 왼쪽부터 순서대로 붙여야 완성돼요. 정답을 맞히면 "○○ 탐험대" 조 이름이 생기고, 하이파이브 + 구호 외치기로 마무리. 3~4분이면 충분해요.</aside>
+</section>
+<section id="map" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip">STEP 3 · 미션 지도</p>
+<h2 class="title" style="font-size:64px">5개 관문을 지나면 <em>범인 검거!</em></h2>
+<div class="map">
+<div class="stn rise d1"><img src="/slides/a/533e04ee0b.png" alt="단서 찾기"><span class="tag">STAGE 1</span><h3>단서 찾기</h3><p>문질러서 빛으로 비추기</p></div>
+<div class="stn rise d2"><img src="/slides/a/111d732030.png" alt="빛 맞추기"><span class="tag">센서 1</span><h3>빛 맞추기</h3><p>형광등 밝기로 등급 맞추기</p></div>
+<div class="stn rise d3"><img src="/slides/a/3a76a255fe.png" alt="단서 분석"><span class="tag">STAGE 2</span><h3>단서 분석</h3><p>내 단서 문제 풀기</p></div>
+<div class="stn rise d4"><img src="/slides/a/ce950c8849.png" alt="범인 추리"><span class="tag">STAGE 3</span><h3>범인 추리</h3><p>친구 단서 듣고 ✕ 치기</p></div>
+<div class="stn rise d5"><img src="/slides/a/dc3404b3de.png" alt="별 부르기"><span class="tag">센서 2</span><h3>별 부르기</h3><p>노래로 진동수 맞추기</p></div>
+</div>
+<p class="say rise d6" style="font-size:38px;margin-top:30px">🌠 갑자기 <span style="color:#FFD76A">유성우</span>가 오면 피해서 보너스! · 🏆 오른쪽 <span style="color:#FFD76A">순위</span> 버튼으로 실시간 순위 확인</p>
+<aside>막힌 조는 대시보드에서 바로 보여요. 센서가 안 되면 체험 다이얼, 별빛 실로폰으로 넘어가요.</aside>
+</section>
+<section id="rules" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip gold">탐험대 약속</p>
+<h2 class="title">이것만 지키면 <em>우리 조가 1등</em></h2>
+<div class="rules">
+<div class="rule pop d1"><div class="ic">📂</div><h3>같은 사건</h3><p>우리 조는 모두<br>같은 사건 파일</p></div>
+<div class="rule pop d2"><div class="ic">🗣️</div><h3>말로 알리기</h3><p>내 단서는<br>입으로 설명하기</p></div>
+<div class="rule pop d3"><div class="ic">🙋</div><h3>손 들기</h3><p>모르면 혼자 말고<br>바로 손 들기</p></div>
+</div>
+<p class="help rise d4">막혔을 때 ➜ 화면 오른쪽 위 <b style="color:#FFD76A">?</b> 버튼 · 센서가 안 되면 <b style="color:#FFD76A">체험 다이얼</b>, <b style="color:#FFD76A">별빛 실로폰</b></p>
+<aside>점수는 조별로 대시보드에 올라가요. 마지막에 1~3위 조를 소개해요.</aside>
+</section>
+<section id="tips" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip gold">출동 전 3분 · 이것만 알면 OK</p>
+<h2 class="title" style="font-size:64px">역할별 <em>비밀 무기</em></h2>
+<div class="tips">
+<div class="tip2 rise d1" style="--c:#FF8FA3"><div class="ic">🌈</div><div class="tx"><h3>분광 분석가</h3><p class="rl">파장(nm) 숫자가 <b>작을수록</b> 뜨거운 별</p><div class="nmbar"><span>400 nm · 파랑 · 뜨거움</span><span>800 nm · 빨강 · 차가움</span></div></div></div>
+<div class="tip2 rise d2" style="--c:#FFD76A"><div class="ic">📏</div><div class="tx"><h3>등급 분석가</h3><p class="rl">등급은 숫자가 <b>작을수록</b> 밝아요</p><p class="ex">밝음 <b>−5</b> → <b>0</b> → <b>5</b> 어두움 (마이너스가 더 밝아요)<br>절대 등급이 더 밝으면 → <b>멀리 있는 별</b></p></div></div>
+<div class="tip2 rise d3" style="--c:#3FD6E8"><div class="ic">⏳</div><div class="tx"><h3>시간 탐정</h3><p class="rl"><b>2026 − 출발한 해</b> = 거리(광년)</p><p class="ex">예) 1926년에 출발 → 2026 − 1926 = <b>100광년</b></p></div></div>
+<div class="tip2 rise d4" style="--c:#B7A4FF"><div class="ic">🗺️</div><div class="tx"><h3>목격 기록원</h3><p class="rl">증언 속 <b>계절</b>을 찾아요</p><p class="ex">예) "오리온 옆에서 봤어요" → <b>겨울</b> 별<br>3명 조는 이 단서가 <b>공동 단서</b>로 자동 지급</p></div></div>
+</div>
+<aside>미션 전에 3분만 짚어 주세요. 앱 문제 안에도 설명과 힌트가 나오니 외울 필요는 없어요. 가장 많이 막히는 곳은 등급(마이너스 숫자)과 nm 숫자 비교예요. "숫자가 작을수록"이 공통 열쇠라고 강조하면 좋아요.</aside>
+</section>
+
+<section id="go" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="row" style="justify-content:space-between;height:100%">
+<div class="col" style="width:900px">
+<p class="chip pink rise">MISSION START</p>
+<h2 class="big rise d1">탐험대,<br><em>출동!</em></h2>
+<p class="lead rise d2" style="font-size:44px">제한 시간 <b style="color:#FFD76A">10분</b> · 16:04까지</p>
+<p class="lead rise d3" style="font-size:38px">단계마다 <b style="color:#FFD76A">CLEAR!</b>가 뜨면 다음 단계로 ▶<br>범인을 잡으면 <b style="color:#FFD76A">활동지 5번</b>에 적기 ✏️</p>
+</div>
+<div class="phone pop d2"><img src="/slides/a/115105ca3a.png" alt="프롤로그 화면" style="width:440px;height:950px"></div>
+</div>
+<aside>15:54 시작 → 16:04 종료. 16:00에 "4분 남았어요" 한 번 알려 주세요. 다 못 끝낸 학생도 16:05에는 조명 만들기로 넘어가요. 점수는 앱이 자동으로 누적해요.</aside>
+</section>
+<section id="lamp" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="row" style="align-items:flex-start;gap:60px">
+<div class="col" style="flex:1">
+<p class="chip gold">MAKER · 16:05 ~ 16:50</p>
+<h2 class="title">30조각으로 만드는<br><em>별빛 조명</em></h2>
+<p class="lead">앱 「1차시·만들기」 탭의 <b style="color:#FFD76A">금색 조각</b>을 따라 끼워요</p>
+</div>
+<div class="phone pop d1"><img src="/slides/a/cd59ec3e3b.png" alt="조립 안내 화면" style="width:290px;height:628px"></div>
+<img class="glow pop d2" src="/slides/a/5291cd040f.png" alt="조립 중인 별 공" style="width:470px;height:470px;object-fit:contain;margin-top:70px">
+</div>
+<div class="steps">
+<div class="stp rise"><div class="ic">🌸</div><h3>꽃 1개</h3><p>5조각</p></div>
+<div class="stp rise"><div class="ic">🧩</div><h3>15조각</h3><p>반쯤 공</p></div>
+<div class="stp rise"><div class="ic">⚽</div><h3>25조각</h3><p>거의 공</p></div>
+<div class="stp rise"><div class="ic">💡</div><h3>전구 넣기</h3><p>1조각 남았을 때</p></div>
+<div class="stp rise"><div class="ic">✨</div><h3>완성!</h3><p>마지막 조각</p></div>
+</div>
+<aside>처음 1~3단계는 TV로 함께 시범. 한 명은 폰 넘기기, 나머지는 끼우기, 번갈아. 조각을 살짝 휘면 잘 들어가요.</aside>
+</section>
+<section id="lamphow" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip gold">MAKER · 진행 순서</p>
+<h2 class="title" style="font-size:64px">별빛 조명, <em>이렇게 만들어요</em></h2>
+<div class="hows">
+<div class="hw rise d1"><span class="hn">1</span><div class="ic">📦</div><h3>키트 받기</h3><p>조별 1세트<br>조각 30개 + 전구 줄</p></div>
+<div class="hw rise d2"><span class="hn">2</span><div class="ic">📺</div><h3>함께 시범</h3><p>TV 화면 보며<br>1~3단계 같이</p></div>
+<div class="hw rise d3"><span class="hn">3</span><div class="ic">🔄</div><h3>조별 조립</h3><p>한 명은 폰 넘기기<br>나머지는 끼우기 · 교대</p></div>
+<div class="hw rise d4"><span class="hn">4</span><div class="ic">✋</div><h3>13단계에서 손!</h3><p>전구 넣기 전<br>선생님 확인</p></div>
+<div class="hw rise d5"><span class="hn">5</span><div class="ic">✨</div><h3>다 같이 점등</h3><p>16:50<br>불 끄고 카운트다운</p></div>
+</div>
+<p class="say rise d6" style="font-size:40px">앱 「1차시·만들기」 탭 · <span style="color:#FFD76A">금색 조각</span>만 따라 끼우면 끝!</p>
+<aside>대시보드에서 조별 💡 단계(○/15)가 보여요. 늦는 조는 선생님이 함께 끼워 주세요. 조각을 살짝 휘면 잘 들어가요. 하얀 자국은 너무 꺾었다는 신호.</aside>
+</section>
+<section id="finale" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<div class="row" style="justify-content:space-between;height:100%">
+<div class="col" style="width:820px">
+<p class="chip pink">FINALE · 16:55</p>
+<h2 class="big">불을 끄고<br>다 같이 <em>점등!</em></h2>
+<p class="lead" style="font-size:44px">셋, 둘, 하나… ✨<br>그리고 조원들과 📸 네컷 사진!</p>
+</div>
+<div class="phones" style="margin-top:0">
+<div class="phone pop d1"><img src="/slides/a/a746525b26.png" alt="조명 완성 화면" style="width:430px;height:930px"></div>
+<div class="phone pop d2"><img src="/slides/a/f7d9006d66.png" alt="네컷 사진관 화면" style="width:430px;height:930px"></div>
+</div></div>
+<aside>교실 불 끄기 → 카운트다운 → 동시 점등. 앱 「추억 · 네컷 사진관」에서 조별 단체 사진 → 다음 장에서 최종 순위 발표.</aside>
+</section>
+<section id="awards" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip gold">🏆 최종 시상 · 16:50</p>
+<h2 class="title" style="font-size:64px">오늘의 <em>별</em>은 누구?</h2>
+<div class="awards">
+<div class="aw pop d1"><div class="ic">📰</div><h3>뉴스 퀴즈왕</h3><p>칠판 별이 가장 많은 조</p></div>
+<div class="aw pop d2"><div class="ic">🚨</div><h3>탐험왕</h3><p>앱 최종 순위 1위 조<br><small>미션 + 유성우 + 조명 보너스 누적</small></p></div>
+<div class="aw pop d3"><div class="ic">🔍</div><h3>예고 퀴즈왕</h3><p>미션 예고 퀴즈<br>5개 다 맞힌 학생</p></div>
+</div>
+<p class="btns rise d4" style="text-align:center;margin-top:40px"><a class="btn gold" style="font-size:44px;padding:22px 50px" href="https://hangang-starlight.vercel.app/?final=1">🏆 앱 최종 순위 발표 열기</a></p>
+<aside>버튼을 누르면 앱이 자동으로 모은 누적 점수(미션 점수 + 유성우 보너스 + 조명 완성 보너스 300점)의 조원 평균으로 최종 순위 화면이 열려요. "3위 공개 → 2위 → 1위" 순서로 눌러 발표하고, 개인 TOP 5도 함께 나와요. 뉴스 퀴즈왕은 칠판 별 개수, 예고 퀴즈왕은 5개 다 맞힌 학생 손 들기.</aside>
+</section>
+<section id="end" class="tight" data-transition="fade">
+<img class="bg" src="/slides/a/83d2a74d43.png" alt="">
+<p class="chip gold">오늘 알게 된 것</p>
+<h2 class="title">우리는 <em>별빛만 보고</em> 이걸 알아냈어요</h2>
+<div class="learn">
+<div class="ln pop d1"><div class="ic">🌈</div><h3>빛의 종류</h3><p>안 보이는<br>빛도 있다</p></div>
+<div class="ln pop d2"><div class="ic">⭐</div><h3>등급</h3><p>작을수록<br>밝은 별</p></div>
+<div class="ln pop d3"><div class="ic">🔥</div><h3>색 = 온도</h3><p>파란 별이<br>제일 뜨겁다</p></div>
+<div class="ln pop d4"><div class="ic">⏳</div><h3>광년</h3><p>별빛은<br>옛날 빛</p></div>
+<div class="ln pop d5"><div class="ic">🎵</div><h3>진동수</h3><p>크면<br>높은 소리</p></div>
+</div>
+<p class="say rise d6" style="font-size:48px">오늘 밤, 진짜 별을 보러 가요 🔭</p>
+<aside>수고했어요! 다음 일정 안내.</aside>
+</section></div>
+<div id="hud"><span id="pg"></span><button id="bp">◀</button><button id="bn">▶</button><button id="bf">⛶</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')];let i=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+function vids(on){S.forEach((s,j)=>s.querySelectorAll('video').forEach(v=>{if(j!==i||!on){try{v.pause()}catch(e){}}}));S[i].querySelectorAll('iframe').forEach(f=>{if(!f.src&&f.dataset.src)f.src=f.dataset.src})}
+function show(n,back){S.forEach(s=>{s.classList.remove('cur');s.querySelectorAll('iframe').forEach(f=>{if(f.src){f.dataset.src=f.src;f.removeAttribute('src')}})});i=Math.max(0,Math.min(S.length-1,n));const s=S[i];s.classList.add('cur');
+ s.querySelectorAll('.fragment').forEach(f=>f.classList.toggle('visible',!!back));
+ s.querySelectorAll('iframe').forEach(f=>{if(!f.src&&f.dataset.src)f.src=f.dataset.src});
+ S.forEach((x,j)=>x.querySelectorAll('video').forEach(v=>{if(j!==i)try{v.pause();v.currentTime=0}catch(e){}}));
+ const vs=s.dataset.video; document.getElementById('pg').textContent=(i+1)+' / '+S.length;location.hash=i+1}
+function next(){const s=S[i];const f=[...s.querySelectorAll('.fragment:not(.visible)')][0];
+ if(s.dataset.video&&!s._played){const v=s.querySelector('video');if(v){s._played=1;v.muted=false;v.play();return}}
+ if(f){f.classList.add('visible');return}show(i+1)}
+function prev(){const s=S[i];const f=[...s.querySelectorAll('.fragment.visible')].pop();if(f){f.classList.remove('visible');return}show(i-1,true)}
+// data-video slides: build a video element from the attribute
+S.forEach(s=>{if(s.dataset.video&&!s.querySelector('video')){const v=document.createElement('video');v.src=s.dataset.video;v.playsInline=true;v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:5';v.onended=()=>{};s.appendChild(v)}});
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}else if(e.key==='f')fs()});
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('a,button,iframe,video'))return;next()});
+document.getElementById('bn').onclick=next;document.getElementById('bp').onclick=prev;
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}document.getElementById('bf').onclick=fs;
+let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)dx<0?next():prev()});
+document.querySelectorAll('a[href^="http"]').forEach(a=>a.target='_blank');
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
