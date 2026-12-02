@@ -1566,7 +1566,7 @@ $('#nextCase').onclick=()=>{caseIdx=(caseIdx+1)%CASES.length;custom=null;startCa
    선생님 모드
    ========================================================= */
 let T={target:'aldeb',sus:['betel','pollux','arcturus','antares'],clues:CLUES.map(c=>c.k),time:60};
-$('#pinGo').onclick=()=>{if($('#pin').value==='1202'){$('#pinView').style.display='none';$('#tView').style.display='block';renderTeacher()}else{$('#pinErr').textContent='비밀번호가 맞지 않아요';beep('bad')}};
+$('#pinGo').onclick=()=>{if($('#pin').value==='2144'){$('#pinView').style.display='none';$('#tView').style.display='block';renderTeacher()}else{$('#pinErr').textContent='비밀번호가 맞지 않아요';beep('bad')}};
 $('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pinGo').click()});
 function renderTeacher(){
   const tg=$('#tTarget'),su=$('#tSus');tg.innerHTML='';su.innerHTML='';
