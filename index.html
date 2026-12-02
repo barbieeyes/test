@@ -336,6 +336,20 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
 .hzTable div{background:#eef8fc;border-radius:8px;padding:5px 2px;color:#174a62;font-weight:700}
 .hzTable b{display:block;color:#0d3550}
 @media (max-width:860px){.mWrap{grid-template-columns:minmax(0,1fr)}.starStage{min-height:240px}.hzTable{grid-template-columns:repeat(4,1fr)}}
+.wsTotal{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:#e8f7fb;color:#0b3d55;font-size:15px;text-align:center}.wsTotal b{font-size:18px}
+#finalRank{position:fixed;inset:0;z-index:90;display:none;background:radial-gradient(ellipse at 50% 0%,#1d3d78 0%,#081430 60%,#040a1a 100%);color:#fff;overflow:auto;padding:28px 18px 40px}#finalRank.on{display:block}
+.frWrap{max-width:1100px;margin:0 auto;text-align:center}.frTag{display:inline-block;background:#f3c35a;color:#3a2700;font-weight:900;border-radius:99px;padding:6px 16px;font-size:15px}
+.frWrap h1{font-size:clamp(34px,6vw,64px);margin:12px 0 4px;background:linear-gradient(90deg,#3fd6e8,#f3c35a,#ff9bd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.frSub{color:#bcd3ea;font-size:clamp(14px,2vw,19px)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,26px);margin:34px 0 18px;min-height:300px}
+.pod{flex:0 1 260px;display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(40px);transition:all .7s cubic-bezier(.2,1.4,.4,1)}.pod.show{opacity:1;transform:none}
+.pod .md{font-size:clamp(40px,7vw,78px);line-height:1}.pod .tn{font-size:clamp(22px,3.6vw,40px);font-weight:900;margin:6px 0 2px}.pod .ps{font-size:clamp(16px,2.4vw,26px);color:#ffe9a8;font-weight:900}
+.pod .bar{width:100%;border-radius:18px 18px 0 0;margin-top:10px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:clamp(26px,4vw,46px);font-weight:900;color:#071433}
+.pod.p1 .bar{height:190px;background:linear-gradient(180deg,#ffe27a,#f3b53a)}.pod.p2 .bar{height:140px;background:linear-gradient(180deg,#e6eef7,#a9bdd2)}.pod.p3 .bar{height:100px;background:linear-gradient(180deg,#ffc79a,#d9864a)}
+.frList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.frRow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 14px;font-size:18px;font-weight:800;text-align:left}.frRow .no{width:34px;color:#f3c35a}.frRow .sc{margin-left:auto;color:#ffe9a8}
+.frTop{margin-top:20px;color:#cfe0f2;font-size:16px;line-height:1.8}
+.frBtns{display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap}.frBtns button{padding:12px 22px;border-radius:14px;font-weight:900;font-size:16px;background:#f3c35a;color:#3a2700}.frBtns button.ghost{background:rgba(255,255,255,.14);color:#fff}
 .wsNote{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#fff6d6;border:2px dashed #f3b53a;color:#4a3300;font-size:15px;line-height:1.6;text-align:left}.seatRow{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin-top:8px}.seatRow b{font-size:14px;min-width:92px;color:#1d4a63}.seatRow button{flex:1;min-width:0;padding:10px 0;border-radius:12px;border:2px solid #cfe3ee;background:#fff;font-weight:900;font-size:16px;color:#1d4a63}.seatRow button.on{background:linear-gradient(90deg,#f3c35a,#ffb35c);border-color:#f3a83a;color:#3a2700}.ladderBtn{width:100%;margin-top:4px;border-radius:14px;padding:12px;background:linear-gradient(90deg,#f3c35a,#ffb35c);color:#3a2700;font-weight:900;font-size:16px;box-shadow:0 6px 16px rgba(243,195,90,.35)}
 .sheet.wide{max-width:760px}
 .lnames{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
@@ -730,7 +744,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
               </div>
             </div>
             <div class="tpane" id="t7">
-              <div class="dashTop"><div><div class="lsTag">📊 교사용 대시보드 · 10초마다 자동 새로고침</div><div class="dashTime" id="dTime">불러오는 중…</div></div><button class="pill sm" id="dRefresh"><span class="tri"></span>새로고침</button></div>
+              <div class="dashTop"><div><div class="lsTag">📊 교사용 대시보드 · 10초마다 자동 새로고침</div><div class="dashTime" id="dTime">불러오는 중…</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill sm" id="dFinal" style="background:#f3c35a;color:#3a2700"><span class="tri"></span>최종 순위 발표</button><button class="pill sm alt" id="dReset">순위 초기화</button><button class="pill sm" id="dRefresh"><span class="tri"></span>새로고침</button></div></div>
               <div class="dStats" id="dStats"></div>
               <div class="dGrid">
                 <div class="mCard"><h4 style="font-size:20px">🏆 조별 점수 <small style="font-size:13px;color:#3f6f86">조원 평균 · 3명 조와 4명 조 공평 비교</small></h4><div id="dRank"></div></div>
@@ -872,7 +886,8 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
       <div class="msg" id="winMsg"></div>
       <div class="facts" id="winFacts"></div>
       <div class="lightNote" id="winLight"></div>
-      <div class="wsNote">📝 <b>지금 학생 활동지를 펴세요!</b><br><b>6번 ‘우리 조 수사 노트’</b>에 <b>범인 별 이름</b>과 <b>그렇게 생각한 이유</b>를 적어요.</div>
+      <div class="wsTotal" id="winTotal"></div>
+      <div class="wsNote">📝 <b>지금 학생 활동지를 펴세요!</b><br><b>5번 ‘우리 조 수사 노트’</b>에 <b>범인 별 이름</b>과 <b>그렇게 생각한 이유</b>를 적어요.</div>
       <div class="winFoot">
         <div class="tierB" id="winTier"></div><span class="sp"></span>
         <button class="pill sm alt" data-home><span class="tri"></span>처음으로</button>
@@ -966,6 +981,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
   </div>
 </section>
 
+<div id="finalRank"><div class="frWrap"><span class="frTag">한강중 별자리 탐험대 · 1부</span><h1>🏆 최종 순위 발표</h1><div class="frSub" id="frSub">앱이 모은 누적 점수(미션 + 유성우 보너스 + 조명 완성 보너스)의 조원 평균이에요</div><div class="podium" id="frPod"></div><div class="frList" id="frList"></div><div class="frTop" id="frTop"></div><div class="frBtns"><button id="frNext">다음 순위 공개 ▶</button><button class="ghost" id="frAll">한 번에 보기</button><button class="ghost" id="frClose">닫기</button></div></div></div>
 <button id="rankFab" aria-label="실시간 순위"><b>🏆</b><span style="font-size:11px">순위</span></button>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -2353,13 +2369,15 @@ let PR={no:0,stage:'입장',caseT:'',solved:0,recs:0,best:0};
 try{Object.assign(PR,JSON.parse(localStorage.getItem('hsPR')||'{}'))}catch(e){}
 let lastPing=0;
 function placeName(){const on=document.querySelector('.screen.on');if(!on)return'';if(on.id==='hub')return{t1:'1차시 탭',t2:'2차시 밤하늘',t3:'3차시 관측 기록',t8:'1차시 조명 만들기',t4:'채팅',t5:'네컷 사진관',t6:'사진함',t7:'대시보드'}[curTab]||'수업 목록';return{title:'1차시 미션',brief:'1차시 미션',s1:'1차시 미션',lm:'1차시 미션',s2:'1차시 미션',s3:'1차시 미션',sm:'1차시 미션',win:'1차시 미션',teacher:'사건 만들기',login:'로그인'}[on.id]||''}
+const LAMP_BONUS=300;
+function scoreNow(){return (PR.total||0)+(G&&!G.counted?(G.score||0):0)+((PR.lamp||0)>=15?LAMP_BONUS:0)}
 function ping(no,force){
   if(no!=null){PR.no=no;PR.stage=STAGES[no]}
   if(G){PR.caseT=G.cfg.t;PR.best=Math.max(PR.best||0,G.score||0)}
   try{localStorage.setItem('hsPR',JSON.stringify(PR))}catch(e){}
   if(!SB||!ME.name||ME.team==='T'||!(+ME.team>=1))return;
   if(!force&&Date.now()-lastPing<4000)return; lastPing=Date.now();
-  SB.rpc('hs_ping',{p_team:+ME.team,p_name:ME.name.slice(0,12),p_stage_no:PR.no,p_stage:PR.stage,p_place:placeName(),p_case:PR.caseT||null,p_score:PR.best||0,p_solved:PR.solved||0,p_recs:PR.recs||0,p_lamp:PR.lamp||0}).then(()=>{},()=>{});
+  SB.rpc('hs_ping',{p_team:+ME.team,p_name:ME.name.slice(0,12),p_stage_no:PR.no,p_stage:PR.stage,p_place:placeName(),p_case:PR.caseT||null,p_score:scoreNow(),p_solved:PR.solved||0,p_recs:PR.recs||0,p_lamp:PR.lamp||0}).then(()=>{},()=>{});
 }
 setInterval(()=>{if(!document.hidden)ping(null,true)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(null,true)});
@@ -2454,7 +2472,7 @@ async function loadRank(){
     $('#rkBody').innerHTML=teams.length?`<div class="rkList">${teams.map((t,i)=>`<div class="rkRow ${t.team===my?'me':''}"><span class="no">${medal(i)}</span><span class="tm">${t.team}조${t.team===my?' (우리 조)':''}<small>${t.n}명 · ${STAGES[t.stage]||'입장'}</small></span><span class="sc">${(t.avg||0).toLocaleString()}점</span></div>`).join('')}</div>`
       +(top.length?`<div class="rkTop">⭐ <b>개인 TOP ${top.length}</b> · ${top.map((x,i)=>`${i+1}. ${esc(x.name)}(${x.team}조) ${x.score.toLocaleString()}`).join(' · ')}</div>`:'')
       :'<div class="small" style="text-align:center;padding:20px">아직 기록이 없어요. 미션을 시작해 보세요!</div>';
-    $('#rkTime').textContent='조 점수 = 조원 점수의 평균 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
+    $('#rkTime').textContent='조 점수 = 조원 누적 점수의 평균 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
   }catch(e){if($('#rkBody'))$('#rkBody').innerHTML='<div class="small">순위를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>'}
 }
 function openRank(){
@@ -2463,6 +2481,32 @@ function openRank(){
 }
 $('#rankFab').onclick=openRank;
 setInterval(()=>{const on=document.querySelector('.screen.on');const ok=on&&['brief','s1','lm','s2','s3','sm','win'].includes(on.id)&&ME&&+ME.team>=1;$('#rankFab').classList.toggle('on',!!ok)},700);
+
+
+/* =========================================================
+   🏆 최종 순위 발표 (TV용) — ?final 로 열거나 교사 대시보드에서 열기
+   ========================================================= */
+let FR={data:null,step:0};
+async function loadFinal(){
+  if(!SB){$('#frSub').textContent='서버에 연결할 수 없어요';return}
+  try{const {data,error}=await SB.rpc('hs_rank');if(error)throw error;FR.data=data;renderFinal()}catch(e){$('#frSub').textContent='순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
+}
+function renderFinal(){
+  const d=FR.data||{teams:[],top:[]},T=d.teams||[];const medal=['🥇','🥈','🥉'];
+  const pod=[1,0,2].filter(i=>T[i]).map(i=>{const t=T[i];return `<div class="pod p${i+1} ${FR.step>=(3-i)?'show':''}"><div class="md">${medal[i]}</div><div class="tn">${t.team}조</div><div class="ps">${(t.avg||0).toLocaleString()}점</div><div class="bar">${i+1}</div></div>`}).join('');
+  $('#frPod').innerHTML=T.length?pod:'<div style="color:#bcd3ea;font-size:20px">아직 기록이 없어요</div>';
+  $('#frList').innerHTML=FR.step>=3?T.slice(3).map((t,k)=>`<div class="frRow"><span class="no">${k+4}위</span>${t.team}조 <small style="color:#bcd3ea;font-weight:700">${t.n}명</small><span class="sc">${(t.avg||0).toLocaleString()}점</span></div>`).join(''):'';
+  $('#frTop').innerHTML=FR.step>=3&&(d.top||[]).length?`⭐ <b>개인 TOP ${d.top.length}</b><br>${d.top.map((x,i)=>`${i+1}. ${esc(x.name)} (${x.team}조) ${x.score.toLocaleString()}점`).join(' · ')}`:'';
+  $('#frNext').style.display=FR.step>=3||!T.length?'none':'inline-block';
+  $('#frNext').textContent=['3위 공개 ▶','2위 공개 ▶','1위 공개 ▶'][FR.step]||'';
+}
+function openFinal(){FR.step=0;$('#finalRank').classList.add('on');loadFinal()}
+$('#dFinal').onclick=()=>openFinal();
+$('#dReset').onclick=async()=>{const bt=$('#dReset');if(!bt.dataset.arm){bt.dataset.arm=1;bt.innerHTML='한 번 더 누르면 초기화';setTimeout(()=>{delete bt.dataset.arm;bt.innerHTML='순위 초기화'},3000);return}delete bt.dataset.arm;bt.innerHTML='순위 초기화';try{const {error}=await SB.rpc('hs_rank_reset',{p_code:TCODE});if(error)throw error;toast('순위를 초기화했어요<small>지금부터 접속한 학생만 순위에 들어가요</small>',2200)}catch(e){toast('초기화하지 못했어요')}};
+$('#frNext').onclick=()=>{FR.step=Math.min(3,FR.step+1);beep(FR.step===3?'win':'get');renderFinal();if(FR.step===3){try{spark(innerWidth/2,innerHeight*.35,60)}catch(e){}}};
+$('#frAll').onclick=()=>{FR.step=3;renderFinal();loadFinal()};
+$('#frClose').onclick=()=>{$('#finalRank').classList.remove('on');if(/[?&]final/.test(location.search))history.replaceState(null,'',location.pathname)};
+if(/[?&]final/.test(location.search))setTimeout(openFinal,300);
 
 /* =========================================================
    ✨ 반짝반짝 효과
@@ -2502,7 +2546,7 @@ startLight=(f=>function(){const r=f();ping(3,true);return r})(startLight);
 goS2=(f=>function(){const r=f();ping(4,true);return r})(goS2);
 goS3=(f=>function(){const r=f();ping(5,true);return r})(goS3);
 startSound=(f=>function(){const r=f();ping(6,true);return r})(startSound);
-win=(f=>function(){const r=f();PR.solved=(PR.solved||0)+1;ping(7,true);return r})(win);
+win=(f=>function(){if(G&&!G.counted){G.counted=true;PR.total=(PR.total||0)+(G.score||0)}const r=f();PR.solved=(PR.solved||0)+1;try{$('#winTotal').innerHTML=`🏆 내 누적 점수 <b>${scoreNow().toLocaleString()}점</b> · 최종 순위에 자동으로 더해져요`}catch(e){}ping(7,true);return r})(win);
 setTab=(f=>function(t){const r=f(t);ping(null);return r})(setTab);
 $$('#tabs button').forEach(b=>b.onclick=()=>{beep('x');setTab(b.dataset.tab)});
 (()=>{const b=$('#rSave');const old=b.onclick;b.onclick=function(e){const n=recs.length;old.call(this,e);setTimeout(()=>{if(recs.length>n){PR.recs=(PR.recs||0)+1;ping(null,true)}},800)}})();
@@ -2564,7 +2608,7 @@ let LS={i:0,done:0},lampKeyNow='';
 const lampKey=()=>'hsLamp:'+(ME?ME.team+'|'+ME.name:'');
 function lampLoad(){const k=lampKey();if(k===lampKeyNow)return;lampKeyNow=k;LS={i:0,done:0};try{Object.assign(LS,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){}LS.i=Math.max(0,Math.min(14,LS.i|0));LS.done=Math.max(0,Math.min(15,LS.done|0));PR.lamp=LS.done}
 lampLoad();
-function lampSave(){try{localStorage.setItem(lampKey(),JSON.stringify(LS))}catch(e){}PR.lamp=LS.done;ping(null,true)}
+function lampSave(){try{localStorage.setItem(lampKey(),JSON.stringify(LS))}catch(e){}const was=PR.lamp||0;PR.lamp=LS.done;if(was<15&&LS.done>=15)toast(`💡 조명 완성 보너스 +${LAMP_BONUS}점<small>최종 순위 점수에 더해졌어요</small>`,2200);ping(null,true)}
 /* 30조각 볼 조명 3D 그림 — 정이십면체 모서리 30개 = 조각 30개 */
 const L3=(()=>{
   const s5=Math.sqrt(5),V=[[0,1,0]];
