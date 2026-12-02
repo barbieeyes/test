@@ -736,7 +736,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
                   <div class="bRow"><b>③ 사진 4장</b><span class="srcNote" style="margin:0">미리보기의 칸을 누르면 카메라·앨범이 열려요</span></div>
                   <div class="bRow"><label class="ghostBtn">🖼️ 앨범에서 4장 한 번에<input type="file" id="bMulti" accept="image/*" multiple hidden></label><input type="file" id="bOne" accept="image/*" hidden></div>
                   <label class="fl">④ 한 줄 문구<input id="bCap" maxlength="24" placeholder="예) 3조, 토성 고리 봤다!"></label>
-                  <div class="bBtns"><button class="pill sm" id="bSave"><span class="tri"></span>사진 저장</button><button class="pill sm alt" id="bSend">💌 선생님께 보내기</button></div>
+                  <div class="bBtns"><button class="pill sm" id="bSave"><span class="tri"></span>사진 저장</button><span class="small" style="align-self:center;color:#3f6f86">📱 사진은 내 휴대폰에만 저장돼요</span><button id="bSend" style="display:none"></button></div>
                   <div class="srcNote" id="bMsg"></div>
                   <div id="bOut"></div>
                 </div>
@@ -2320,7 +2320,7 @@ function saveImage(url,name){
   $('#bOut').innerHTML=`<div class="bRes"><img src="${url}" alt="완성된 네컷 사진"><div class="srcNote" style="text-align:center">저장 창이 안 뜨면 사진을 <b>길게 눌러(휴대폰)</b> 저장하세요.</div></div>`;
 }
 $('#bSave').onclick=()=>{if(!boothReady())return;renderBooth();saveImage($('#bCv').toDataURL('image/jpeg',.92),`hangang-starlight-4cut-${Date.now()%1e6}.jpg`);spark(innerWidth/2,innerHeight/2,50);beep('win')};
-$('#bSend').onclick=async()=>{
+$('#bSend').onclick=async()=>{return;
   if(!boothReady())return; if(!SB){toast('선생님께 보내기는 배포된 앱 주소에서만 돼요');return}
   renderBooth(); let q=.85,url=$('#bCv').toDataURL('image/jpeg',q); while(url.length>1400000&&q>.4){q-=.1;url=$('#bCv').toDataURL('image/jpeg',q)}
   $('#bSend').disabled=true;
