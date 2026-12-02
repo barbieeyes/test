@@ -558,6 +558,49 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
 .iceOpts button.no{opacity:.4}
 .iceSteps{font-size:14px;line-height:1.6;margin:6px 0 4px;color:#123a52}
 .iceDone{text-align:center;padding:6px 4px}.iceDone h3{font-size:24px;color:#0d4a66;margin:6px 0}.iceDone .tn{font-size:28px;font-weight:900;color:#e08a00}
+
+/* 팝업 */
+.sheet.popS .sb{padding:26px 22px 24px;text-align:center}
+.popGet .pgHead{display:inline-block;background:#fff3c4;color:#7a5200;font-weight:900;border-radius:99px;padding:6px 14px;font-size:15px}
+.popGet .pgIc{font-size:64px;line-height:1;margin:14px 0 6px;filter:drop-shadow(0 6px 14px rgba(243,195,90,.5))}
+.popGet h3,.popClear h3{font-size:24px;margin:4px 0 10px;color:#0b3d55}
+.popGet .pgBody{font-size:17px;line-height:1.65;color:#21465a}
+.pgLight{margin-top:14px;border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.55}
+.pgLight b{font-size:16px}
+.lt-vis{background:#fffbe6;border:2px solid #f3d36a;color:#4a3a00}
+.lt-ir{background:#fff0ee;border:2px solid #ff8a7a;color:#5a1a12}
+.lt-uv{background:#f3edff;border:2px solid #b392ff;color:#2f1a66}
+.pgBtn{margin-top:18px;width:100%;padding:15px;border-radius:14px;font-size:18px;font-weight:900}
+.popClear .pcStars{color:#f3c35a;font-size:26px;letter-spacing:10px}
+.popClear .pcBig{font-size:58px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#3fd6e8,#f3c35a,#ff9bd2);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1;animation:pcPop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pcPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.popClear .pcSub{font-size:16px;color:#3f6f86;font-weight:700}
+.popClear .pcNext{margin-top:16px;background:#e8f7fb;border-radius:12px;padding:12px;font-size:16px;color:#0b3d55}
+/* 별 피하기 */
+.sheet.dodgeS{max-width:520px}
+.sheet.dodgeS .sb{padding:14px}
+.dgTop{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#0b3d55;font-size:17px;margin-bottom:8px}
+.dgTop .hearts{font-size:22px;letter-spacing:2px}
+.dgCv{display:block;width:100%;border-radius:16px;background:#071a33;touch-action:none;cursor:none}
+.dgBar{height:8px;border-radius:9px;background:#d9edf3;margin-top:8px;overflow:hidden}.dgBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd6e8,#f3c35a)}
+.dgIntro{text-align:center;padding:10px 4px}
+.dgIntro .big{font-size:62px;line-height:1}
+.dgIntro h3{font-size:24px;margin:10px 0 6px;color:#b3261e}
+.dgIntro p{font-size:17px;line-height:1.6;color:#21465a}
+.dgBtns{display:flex;gap:10px;margin-top:16px}.dgBtns button{flex:1;padding:14px;border-radius:14px;font-size:18px;font-weight:900}
+.dgSkip{background:#e6eef2;color:#3f6f86}
+/* 실시간 순위 */
+#rankFab{position:fixed;right:0;top:58%;z-index:60;display:none;flex-direction:column;align-items:center;gap:1px;padding:8px 5px 8px 7px;border-radius:14px 0 0 14px;opacity:.95;background:linear-gradient(180deg,#f3c35a,#ffb35c);color:#3a2700;font-weight:900;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#rankFab b{font-size:19px;line-height:1}
+#rankFab.on{display:flex}
+.rkList{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.rkRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f0f8fb;border:2px solid transparent}
+.rkRow.me{background:#fff6d6;border-color:#f3b53a}
+.rkRow .no{width:34px;font-size:20px;font-weight:900;text-align:center;color:#0b3d55}
+.rkRow .tm{flex:1;font-weight:900;font-size:17px;color:#0b3d55}.rkRow .tm small{display:block;font-weight:700;font-size:12.5px;color:#3f6f86}
+.rkRow .sc{font-weight:900;font-size:19px;color:#0d4a66}
+.rkTop{margin-top:14px;font-size:14px;color:#3f6f86;line-height:1.7}
+.rkTime{font-size:12.5px;color:#7a98a8;text-align:right;margin-top:8px}
 </style>
 </head>
 <body>
@@ -892,7 +935,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
       <div class="srcRow" id="lmSrc"></div>
       <div id="lmCtl"></div>
       <div class="srcNote" id="lmNote"></div>
-      <div class="sci"><b>📏 등급과 밝기</b><br>등급 숫자가 <b>1 작아질 때마다 약 2.5배</b> 밝아요. 1등급 별은 6등급 별보다 <b>100배</b> 밝아요.<br>이 장치는 <b>1 lux = 6등급</b>으로 정하고, 빛이 2.5배 세질 때마다 1등급씩 밝아지게 계산해요.<br><span style="color:#3f6f86">등급 = 6 − 2.5 × log₁₀(조도 lux)</span></div>
+      <div class="sci"><b>📏 등급과 밝기</b><br>빛이 셀수록 <b>등급 숫자가 작아져요</b>. 교실 형광등 아래는 약 <b>0등급</b>!</div>
     </div>
   </div>
 </section>
@@ -923,6 +966,7 @@ table.lg{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
   </div>
 </section>
 
+<button id="rankFab" aria-label="실시간 순위"><b>🏆</b><span style="font-size:11px">순위</span></button>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -1055,7 +1099,7 @@ const $$=s=>[...document.querySelectorAll(s)];
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='hub'&&typeof stopSkyLoop==='function')stopSkyLoop(); if(id!=='s1')stopS1(); if(id!=='lm'&&id!=='sm'&&typeof stopSensors==='function')stopSensors();}
 let toastT;
 function toast(html,ms=1600){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
-function setScore(d){if(!G)return;G.score=Math.max(0,G.score+d);['#s1Score','#s2Score','#s3Score','#lmScore','#smScore'].forEach(s=>$(s).textContent=G.score.toLocaleString())}
+function setScore(d){if(!G)return;G.score=Math.max(0,G.score+d);try{ping(null)}catch(e){}['#s1Score','#s2Score','#s3Score','#lmScore','#smScore'].forEach(s=>$(s).textContent=G.score.toLocaleString())}
 let AC=null;
 function beep(type){
   try{ if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)(); const now=AC.currentTime;
@@ -1063,8 +1107,9 @@ function beep(type){
     let t=now; seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9});
   }catch(e){}
 }
-function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('on')}
-function closeModal(){$('#modal').classList.remove('on');$('#sheet').classList.remove('wide')}
+let modalCB=null;
+function openModal(html){modalCB=null;$('#sheet').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on');$('#sheet').classList.remove('wide','popS','dodgeS');const f=modalCB;modalCB=null;if(f)f()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
 /* 배경 격자 (전시관 스타일의 휘어진 격자 + 별) */
@@ -1224,30 +1269,27 @@ function renderIce(){const b=$('#iceBox');if(!b)return;
   else b.innerHTML='';}
 
 const HELP={
- s1:['STAGE 1 · 별빛 단서를 모아라',[
-   ['손가락으로 하늘을 문지르면 <b>별빛 스캐너</b>가 켜져요. (컴퓨터는 마우스를 움직이면 돼요)'],
-   ['하늘의 <b>점선 동그라미</b>가 단서가 숨은 곳이에요. 동그라미 색과 같은 <b>필터</b>(아래 버튼)를 고르고 비춰 보세요.'],
-   ['단서가 밝게 빛나면 <b>톡!</b> 눌러서 모아요. 반짝이는 ✦는 보너스 점수예요.'],
-   [()=>G.team?`조별 수사에서는 <b>내 역할의 단서만</b> 찾으면 돼요. 내 단서: ${myClues().map(c=>c.ic+' '+c.nm).join(', ')}`:'단서 4개를 모두 모으면 STAGE 2로 넘어가요.']]],
- lm:['SENSOR 1 · 별빛 등급 맞추기',[
-   ['오른쪽에서 <b>센서</b>를 골라요. 💡조도 센서 → 📷카메라 빛 센서 → ✍️측정값 입력 → 🔦체험 다이얼 순서로 써 보세요.'],
-   ['빛이 셀수록 별이 밝아지고 <b>등급 숫자는 작아져요</b>.'],
-   ['노란 띠(목표 등급) 안에 화살표가 들어가게 빛을 조절하고 <b>3초</b> 버티면 성공!']]],
- sm:['SENSOR 2 · 별을 부르는 진동수',[
-   ['악보에는 계이름 대신 <b>진동수(Hz)</b>만 있어요. 아래 <b>진동수 표</b>를 보고 무슨 음인지 알아내요.'],
-   ['🎤 <b>소리 센서 켜기</b>를 누르고 그 음을 목소리나 리코더로 길게 내요. 바늘이 가운데 초록 칸에 오면 성공!'],
-   ['마이크를 못 쓰면 <b>별빛 실로폰</b>에서 맞는 건반을 눌러요.'],
-   ['14개를 모두 부르면 숨은 노래가 완성돼요. 무슨 노래인지 맞혀 보세요!']]],
- s2:['STAGE 2 · 단서를 분석하라',[
+ s1:['STAGE 1 · 별빛 단서 모으기',[
+   ['화면을 <b>문질러</b> 별빛을 비춰요.'],
+   ['동그라미 색과 같은 <b>빛 버튼</b>을 골라요.'],
+   ['단서가 빛나면 <b>톡!</b> 눌러 모아요.'],
+   [()=>G.team?`내 단서만 찾으면 돼요: ${myClues().filter(c=>![...(G.shared||[])].includes(c.k)).map(c=>c.ic+' '+c.nm).join(', ')}`:'단서 4개를 모두 모으면 통과!']]],
+ lm:['빛 센서 · 별빛 밝기 맞추기',[
+   ['<b>📷 카메라 빛 센서</b>를 눌러요.'],
+   ['휴대폰을 <b>형광등 쪽</b>으로 들거나 <b>손으로 살짝 가려요</b>.'],
+   ['화살표를 <b>노란 띠</b>에 넣고 <b>3초</b> 버티면 성공!']]],
+ sm:['소리 센서 · 별을 부르는 노래',[
+   ['진동수(Hz)를 <b>표</b>에서 찾아 계이름을 알아내요.'],
+   ['<b>🎤 소리 센서</b>를 켜고 그 음을 길게 불러요.'],
+   ['마이크가 안 되면 <b>실로폰</b>을 눌러요.']]],
+ s2:['STAGE 2 · 단서 분석',[
    ['단서 카드의 <b>분석하기</b>를 눌러요.'],
-   ['질문을 읽고 답을 골라요. 틀리면 <b>힌트</b>가 나와요.'],
-   ['분석이 끝나면 카드 아래 <b>검은 띠</b>에 범인 별의 특징이 나타나요. 이게 진짜 단서!'],
-   [()=>G.team?'🔒 잠긴 카드는 다른 조원의 단서예요. STAGE 3에서 서로 말해 주세요.':'모든 카드를 분석하면 용의 별을 소환할 수 있어요.']]],
- s3:['STAGE 3 · 두뇌 추리 보드',[
-   ['추리 보드 맨 위 <b>검은 줄</b>이 범인 별의 단서예요.'+(' ')],
-   [()=>G.team?'🔒 노란 칸은 조원에게 <b>물어보고</b> 들은 단서를 골라 적어요.':'각 단서와 용의 별의 정보를 한 칸씩 비교해요.'],
-   ['칸을 <b>한 번</b> 누르면 ✓(맞음), <b>두 번</b> 누르면 ✕(안 맞음). ✕가 하나라도 있으면 범인이 아니에요.'],
-   ['✕가 하나도 없는 별이 딱 하나 남으면 <b>범인 별 지목하기</b>! 틀리면 6초 동안 지목할 수 없어요.']]]
+   ['문제를 풀면 범인 별의 특징이 나와요.'],
+   [()=>G.team?'🔒 잠긴 카드는 친구 단서예요. 다음 단계에서 물어봐요.':'모두 분석하면 다음 단계로!']]],
+ s3:['STAGE 3 · 범인 추리',[
+   [()=>G.team?'조원에게 단서를 <b>물어보고</b> 노란 칸을 채워요.':'단서와 용의 별을 한 칸씩 비교해요.'],
+   ['한 번 누르면 <b>✓</b>, 두 번 누르면 <b>✕</b>.'],
+   ['<b>✕가 없는 별</b> 하나가 범인! 지목하기를 눌러요.']]]
 };
 function help(st,force){
   if(!G)return; if(G.helped[st]&&!force)return; G.helped[st]=true;
@@ -1297,7 +1339,7 @@ function startS1(){
   show('s1'); coachHidden=false; $('#coach').style.opacity=1;
   requestAnimationFrame(()=>{sizeSky();renderFilters();renderSlots();updS1();
     timeLeft=G.time; $('#s1Time').textContent=timeLeft; $('#timeBox').classList.remove('warn');
-    clearInterval(timer); timer=setInterval(()=>{if($('#modal').classList.contains('on'))return; timeLeft--; $('#s1Time').textContent=Math.max(0,timeLeft); if(timeLeft<=10)$('#timeBox').classList.add('warn'); if(timeLeft<=0){clearInterval(timer);timeUp()}},1000);
+    clearInterval(timer); timer=setInterval(()=>{if($('#modal').classList.contains('on'))return; if(G&&!G.dodgeDone&&G.time-timeLeft>=(G.dodgeAt||(G.dodgeAt=10+Math.floor(Math.random()*8)))&&!myClues().every(c=>G.found.has(c.k))){openDodge();return} timeLeft--; $('#s1Time').textContent=Math.max(0,timeLeft); if(timeLeft<=10)$('#timeBox').classList.add('warn'); if(timeLeft<=0){clearInterval(timer);timeUp()}},1000);
     cancelAnimationFrame(raf); loop(); help('s1');});
 }
 function stopS1(){clearInterval(timer);cancelAnimationFrame(raf)}
@@ -1360,14 +1402,42 @@ function tryCollect(x,y){
     return;
   }
   best.got=true;
-  if(best.type==='clue'){G.found.add(best.c.k);setScore(100);beep('get');toast(`${best.c.ic} ${best.c.nm} 확보! <small>+100점</small>`);renderSlots();updS1();
-    if(myClues().every(c=>G.found.has(c.k))){const bonus=Math.max(0,timeLeft)*5;setTimeout(()=>{setScore(bonus);toast(`단서 수집 완료!<small>남은 시간 보너스 +${bonus}점</small>`,1800);beep('win')},500);clearInterval(timer);setTimeout(()=>afterS1(),2300)}}
-  else{G.found.add(best.id);setScore(50);beep('get');toast('✦ 별빛 조각 발견! <small>보너스 +50점</small>',1100)}
+  if(best.type==='clue'){G.found.add(best.c.k);setScore(100);beep('get');renderSlots();updS1();
+    const all=myClues().every(c=>G.found.has(c.k)); if(all)clearInterval(timer);
+    popGet('단서 획득! +100점',best.c.ic,best.c.nm,CLUEINFO[best.c.k]||'',best.flt,all?'확인':'계속 찾기',all?()=>{const bonus=Math.max(0,timeLeft)*5;setScore(bonus);stageClear('STAGE 1 · 단서 수집 완료',`남은 시간 보너스 +${bonus}점`,1,afterS1)}:null);}
+  else{G.found.add(best.id);setScore(50);beep('get');const bi=BONUSINFO[(+String(best.id).slice(1))%4];
+    popGet('별빛 조각 발견! +50점','✦',bi.nm,bi.t,best.flt,'계속 찾기',null)}
+}
+const LIGHTINFO={
+ vis:{nm:'가시광선',ic:'🌕',t:'눈에 보이는 빛이에요. 무지개 일곱 색깔이 모두 가시광선!'},
+ ir:{nm:'적외선',ic:'🔴',t:'눈에 안 보이는 빛이에요. 따뜻한 물체가 내는 빛이고, TV 리모컨도 이 빛을 써요.'},
+ uv:{nm:'자외선',ic:'🟣',t:'눈에 안 보이는 빛이에요. 보라색 바깥쪽 빛으로, 햇볕에 피부가 타는 까닭이에요.'}};
+const CLUEINFO={
+ spec:'별빛을 색깔별로 나눈 <b>무지개 띠</b>예요. 별의 <b>색깔과 온도</b>를 알려 줘요. 파란 별일수록 뜨거워요!',
+ mag:'별의 <b>밝기 숫자(등급)</b>예요. <b>숫자가 작을수록 밝은 별</b>이에요.',
+ light:'별빛이 <b>언제 출발했는지</b> 알려 줘요. 빛이 날아온 햇수 = 별까지의 거리(광년)!',
+ loc:'범인 별이 <b>어느 계절, 어느 별자리</b>에서 보였는지 알려 줘요.'};
+const BONUSINFO=[
+ {nm:'시리우스',t:'밤하늘에서 가장 밝은 별(−1.5등급)이에요.'},
+ {nm:'오리온 대성운의 아기별',t:'먼지에 가려 눈에는 안 보이지만 적외선으로는 보여요.'},
+ {nm:'아주 뜨거운 파란 별',t:'뜨거운 별일수록 자외선을 많이 내요.'},
+ {nm:'북극성',t:'거의 움직이지 않아 길잡이가 되는 별이에요.'}];
+function popGet(head,ic,title,body,light,btn,cb){
+  const L=LIGHTINFO[light];
+  openModal(`<div class="sb popGet"><div class="pgHead">${head}</div><div class="pgIc">${ic}</div><h3>${title}</h3><div class="pgBody">${body}</div>${L?`<div class="pgLight lt-${light}"><b>${L.ic} ${L.nm}으로 찾았어요</b><span>${L.t}</span></div>`:''}<button class="bAcc pgBtn" onclick="closeModal()">${btn}</button></div>`);
+  $('#sheet').classList.add('popS');modalCB=cb||null;
+}
+const NEXTNM={1:'빛 센서 미션',L:'STAGE 2 · 단서 분석',2:'STAGE 3 · 범인 추리',3:'소리 센서 미션',S:'검거 결과 보기'};
+function stageClear(title,sub,nextKey,cb){
+  beep('win');
+  openModal(`<div class="sb popClear"><div class="pcStars">✦ ✧ ✦</div><div class="pcBig">CLEAR!</div><h3>${title}</h3>${sub?`<div class="pcSub">${sub}</div>`:''}<div class="pcNext">다음 단계 ▸ <b>${NEXTNM[nextKey]}</b></div><button class="bAcc pgBtn" onclick="closeModal()">다음 단계로 ▶</button></div>`);
+  $('#sheet').classList.add('popS');modalCB=cb;
+  try{const r=$('#sheet').getBoundingClientRect();spark(r.left+r.width/2,r.top+80,36)}catch(e){}
 }
 function timeUp(){
   const miss=myClues().filter(c=>!G.found.has(c.k));
   if(miss.length){miss.forEach(c=>G.found.add(c.k));setScore(-60*miss.length);renderSlots();updS1();
-    toast(`시간 종료! 본부에서 단서 ${miss.length}개를 지원했어요<small>지원 요청 −${60*miss.length}점</small>`,2200);beep('bad');setTimeout(afterS1,2400)}
+    beep('bad');stageClear('STAGE 1 · 시간 종료',`본부가 단서 ${miss.length}개를 보내 줬어요 (−${60*miss.length}점)`,1,afterS1)}
 }
 
 /* =========================================================
@@ -1439,7 +1509,7 @@ function analyze(k){
   openModal(`<div class="sh"><span>STAGE 2 · ${title}</span><button class="xbtn" onclick="closeModal()">×</button></div><div class="sb"><h4>${title}</h4>${k==='spec'?`<div style="margin-top:10px">${planckSVG(t.T)}${specBar(t.T)}</div>`:''}<div class="q">${q}</div><div class="opts" id="opts"></div><div class="tip" id="tip">${tip}</div></div>`);
   const box=$('#opts');
   opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o.h;b.onclick=()=>{
-    if(o.v===ans){b.classList.add('good');beep('ok');setScore(100);G.analyzed.add(k);setTimeout(()=>{closeModal();renderEvidence();toast(`분석 성공! <small>${resultText(k)} · +100점</small>`,1800)},550)}
+    if(o.v===ans){b.classList.add('good');beep('ok');setScore(100);G.analyzed.add(k);setTimeout(()=>{closeModal();renderEvidence();if($('#toS3').style.display!=='none'){stageClear('STAGE 2 · 단서 분석 완료',`마지막 분석: ${resultText(k)}`,2,goS3)}else toast(`분석 성공! <small>${resultText(k)} · +100점</small>`,1800)},550)}
     else{b.classList.add('bad');beep('bad');setScore(-30);$('#tip').classList.add('on');setTimeout(()=>b.classList.remove('bad'),400)}
   };box.appendChild(b)});
 }
@@ -1538,7 +1608,7 @@ function accuse(s){
   } else judge(s);
 }
 function judge(s){
-  if(s.id===G.t.id){closeModal();beep('win');setScore(300);playCine('caught',startSound);return}
+  if(s.id===G.t.id){closeModal();setScore(300);stageClear('STAGE 3 · 범인 별 검거!','정답! +300점',3,()=>playCine('caught',startSound));return}
   G.wrong++;setScore(-150);beep('bad');G.lockUntil=Date.now()+6000;
   openModal(`<div class="sh" style="background:linear-gradient(90deg,#ff9b8f,#ffd0c9)"><span>알리바이 확인</span><button class="xbtn" onclick="closeModal()">×</button></div><div class="sb"><h4>${josa(s.nm,'은','는')} 범인이 아니에요!</h4><div class="q">${alibi(s)}</div><div class="q" style="color:#b23b3b;font-weight:700">−150점 · 6초 뒤에 다시 지목할 수 있어요.</div><div class="sbtns"><button class="bAcc" onclick="closeModal();renderBoard();renderLineup()">다시 추리하기</button></div></div>`);
 }
@@ -1761,37 +1831,38 @@ function cineLoop(){
    💡 센서 미션 1 — 빛 센서로 별빛 등급 맞추기
    ========================================================= */
 let lmLux=null, lmSrc=null, lmStream=null, lmSensor=null, lmRaf=0, lmHoldT=0, lmLast=0, lmDoneF=false;
+const LMTOL=.7;
 const luxToMag=l=>6-2.5*Math.log10(Math.max(0.01,l));
 const magToLux=m=>Math.pow(10,(6-m)/2.5);
 function startLight(){
-  G.lmTarget=G.lmTarget||[1,2,1,3,2][caseIdx%5];
+  G.lmTarget=(G.lmTarget!=null)?G.lmTarget:[0,1,0,1,0][caseIdx%5];
   show('lm'); lmDoneF=false; lmHoldT=0; lmLux=null; $('#lmTarget').textContent=G.lmTarget+'등급';
-  const lo=magToLux(G.lmTarget+.5), hi=magToLux(G.lmTarget-.5);
-  $('#lmQ').innerHTML=`별빛이 <b>${G.lmTarget}등급</b>이 되도록 빛의 세기를 맞추세요. 조도가 <b>약 ${Math.round(lo)} ~ ${Math.round(hi)} lux</b>인 곳을 찾으면 돼요. 목표 범위에서 <b>3초</b> 동안 유지하면 분석기가 켜져요!<br><span style="font-size:13px;color:#3f6f86">팁: 등급 숫자가 크면 어두운 별이에요. 손으로 센서를 가리거나, 창가·그늘·손전등으로 밝기를 바꿔 보세요.</span>`;
+  const lo=magToLux(G.lmTarget+LMTOL), hi=magToLux(G.lmTarget-LMTOL);
+  $('#lmQ').innerHTML=`휴대폰을 <b>형광등 쪽</b>으로 들거나 <b>손으로 살짝 가려서</b> 별빛을 <b>${G.lmTarget}등급</b>에 맞추세요. 노란 띠 안에서 <b>3초</b> 버티면 성공!`;
   renderLmSrc(); setTimeout(()=>help('lm'),300); cancelAnimationFrame(lmRaf); lmLoop();
 }
 function renderLmSrc(){
   const hasALS='AmbientLightSensor' in window, hasCam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-  const B=[['als','💡 조도 센서',hasALS],['cam','📷 카메라 빛 센서',hasCam],['input','✍️ 측정값 입력',true],['sim','🔦 체험 다이얼',true]];
+  const B=[['als','💡 밝기 센서',hasALS],['cam','📷 카메라 빛 센서',hasCam],['input','✍️ 측정값 입력',true],['sim','🔦 체험 다이얼',true]];
   $('#lmSrc').innerHTML=B.map(([k,n,ok])=>`<button data-k="${k}" class="${lmSrc===k?'on':''}" ${ok?'':'style="opacity:.45"'}>${n}</button>`).join('');
   $$('#lmSrc button').forEach(b=>b.onclick=()=>useLm(b.dataset.k));
 }
 async function useLm(k){
   stopSensors(true); lmSrc=k; renderLmSrc(); const ctl=$('#lmCtl'), note=$('#lmNote'); ctl.innerHTML=''; note.textContent='';
   if(k==='als'){
-    try{lmSensor=new AmbientLightSensor({frequency:5});lmSensor.addEventListener('reading',()=>{lmLux=lmSensor.illuminance});lmSensor.addEventListener('error',e=>{note.textContent='조도 센서를 쓸 수 없어요 ('+(e.error&&e.error.name||'오류')+'). 다른 방법을 골라 주세요.'});lmSensor.start();note.textContent='휴대폰의 조도 센서(보통 화면 위쪽)를 빛에 비춰 보세요.'}
-    catch(e){note.textContent='이 기기·브라우저에서는 조도 센서를 바로 쓸 수 없어요. 📷 카메라 빛 센서나 ✍️ 측정값 입력을 골라 주세요.'}
+    try{lmSensor=new AmbientLightSensor({frequency:5});lmSensor.addEventListener('reading',()=>{lmLux=lmSensor.illuminance});lmSensor.addEventListener('error',e=>{note.textContent='밝기 센서를 쓸 수 없어요 ('+(e.error&&e.error.name||'오류')+'). 다른 방법을 골라 주세요.'});lmSensor.start();note.textContent='휴대폰의 밝기 센서(보통 화면 위쪽)를 빛에 비춰 보세요.'}
+    catch(e){note.textContent='이 기기·브라우저에서는 밝기 센서를 바로 쓸 수 없어요. 📷 카메라 빛 센서나 ✍️ 측정값 입력을 골라 주세요.'}
   }else if(k==='cam'){
     try{lmStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:160,height:120},audio:false});
       const tr=lmStream.getVideoTracks()[0];try{await tr.applyConstraints({advanced:[{exposureMode:'manual'}]})}catch(e){}
       const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=lmStream;await v.play();
       const cc=document.createElement('canvas');cc.width=32;cc.height=24;const cx=cc.getContext('2d',{willReadFrequently:true});
       const tick=()=>{if(lmSrc!=='cam'||!lmStream)return;cx.drawImage(v,0,0,32,24);const px=cx.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<px.length;i+=4)s+=.2126*px[i]+.7152*px[i+1]+.0722*px[i+2];const L=s/(px.length/4)/255;lmLux=Math.pow(L,2.2)*1500+0.3;setTimeout(tick,120)};tick();
-      note.textContent='카메라 렌즈를 손으로 가리거나 빛 쪽으로 돌려 보세요. (카메라 밝기로 어림한 값이라 실제 조도와 조금 달라요)';
-    }catch(e){note.innerHTML='카메라를 켤 수 없어요. 이 화면이 Claude 앱·미리보기 안에서 열렸다면 보안상 센서가 막혀 있어요. <b>✍️ 측정값 입력</b>(과학 앱으로 잰 조도)이나 <b>🔦 체험 다이얼</b>을 써 주세요.'}
+      note.textContent='카메라 렌즈를 손으로 가리거나 빛 쪽으로 돌려 보세요. (카메라 밝기로 어림한 값이라 실제 밝기와 조금 달라요)';
+    }catch(e){note.innerHTML='카메라를 켤 수 없어요. 이 화면이 Claude 앱·미리보기 안에서 열렸다면 보안상 센서가 막혀 있어요. <b>✍️ 측정값 입력</b>(과학 앱으로 잰 밝기)이나 <b>🔦 체험 다이얼</b>을 써 주세요.'}
   }else if(k==='input'){
-    ctl.innerHTML='<div class="luxIn"><input id="luxV" type="number" inputmode="decimal" placeholder="측정한 조도 (lux)"><button id="luxGo">입력</button></div>';
-    note.innerHTML='휴대폰 과학 앱(예: phyphox의 "조도" 측정)이나 학교 조도 센서로 잰 값을 넣으세요. 값을 넣고 <b>3초</b> 동안 그대로 두면 돼요.';
+    ctl.innerHTML='<div class="luxIn"><input id="luxV" type="number" inputmode="decimal" placeholder="측정한 밝기 (lux)"><button id="luxGo">입력</button></div>';
+    note.innerHTML='휴대폰 과학 앱(예: phyphox의 "밝기" 측정)이나 학교 밝기 센서로 잰 값을 넣으세요. 값을 넣고 <b>3초</b> 동안 그대로 두면 돼요.';
     $('#luxGo').onclick=()=>{const v=parseFloat($('#luxV').value);if(!(v>=0)){toast('숫자를 넣어 주세요');return}lmLux=v;lmHoldT=0};
   }else{
     ctl.innerHTML='<input class="dial" id="dial" type="range" min="0" max="1000" value="1000"><div class="srcNote" style="display:flex;justify-content:space-between"><span>🌑 어둡게</span><span>☀️ 밝게</span></div>';
@@ -1810,15 +1881,15 @@ function lmLoop(){
   const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
   // 등급 눈금
   const gx=w-56, top=36, bot=h-30, M0=-1,M1=6; const yOf=m=>top+(m-M0)/(M1-M0)*(bot-top);
-  c.fillStyle='rgba(243,195,90,.22)';c.fillRect(gx-6,yOf(G.lmTarget-.5),40,yOf(G.lmTarget+.5)-yOf(G.lmTarget-.5));
+  c.fillStyle='rgba(243,195,90,.22)';c.fillRect(gx-6,yOf(G.lmTarget-LMTOL),40,yOf(G.lmTarget+LMTOL)-yOf(G.lmTarget-LMTOL));
   c.strokeStyle='rgba(255,255,255,.4)';c.fillStyle='#cfe9f5';c.font='700 11px '+FB;c.textAlign='left';
   for(let m=M0;m<=M1;m++){const y=yOf(m);c.beginPath();c.moveTo(gx,y);c.lineTo(gx+10,y);c.stroke();c.fillText(m+'등급',gx+14,y+4)}
   c.fillStyle='#f3c35a';c.fillText('목표',gx-40,yOf(G.lmTarget)+4);
   const now=performance.now(),dt=Math.min(.1,(now-(lmLast||now))/1000);lmLast=now;
   let mag=null;
   if(lmLux!=null){mag=luxToMag(lmLux);const my=yOf(Math.max(M0,Math.min(M1,mag)));c.fillStyle='#fff';c.beginPath();c.moveTo(gx-4,my);c.lineTo(gx-14,my-6);c.lineTo(gx-14,my+6);c.fill();
-    $('#lmLux').textContent=`조도 약 ${lmLux<10?lmLux.toFixed(1):Math.round(lmLux).toLocaleString()} lux →`;$('#lmMag').textContent=`${mag.toFixed(1)} 등급`;
-    const ok=Math.abs(mag-G.lmTarget)<=.5;
+    $('#lmLux').textContent=`밝기 약 ${lmLux<10?lmLux.toFixed(1):Math.round(lmLux).toLocaleString()} lux →`;$('#lmMag').textContent=`${mag.toFixed(1)} 등급`;
+    const ok=Math.abs(mag-G.lmTarget)<=LMTOL;
     $('#lmState').textContent=ok?'좋아요! 그대로 유지하세요':mag>G.lmTarget?'너무 어두워요 → 더 밝게!':'너무 밝아요 → 더 어둡게!';
     if(!lmDoneF){lmHoldT=ok?lmHoldT+dt:Math.max(0,lmHoldT-dt*2);$('#lmHold').style.width=Math.min(100,lmHoldT/3*100)+'%';if(lmHoldT>=3)lightDone()}
   }
@@ -1827,7 +1898,7 @@ function lmLoop(){
   const g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#fff');g.addColorStop(.12,'#fff6c8');g.addColorStop(.45,hexA('#f3c35a',.35*bright+.05));g.addColorStop(1,'rgba(243,195,90,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
   c.strokeStyle=hexA('#ffffff',.3+.5*bright);c.lineWidth=1.5;for(let k=0;k<4;k++){const a=k*Math.PI/4+T*.2;c.beginPath();c.moveTo(cx-Math.cos(a)*R*.8,cy-Math.sin(a)*R*.8);c.lineTo(cx+Math.cos(a)*R*.8,cy+Math.sin(a)*R*.8);c.stroke()}
 }
-function lightDone(){lmDoneF=true;beep('win');setScore(200);toast(`⚡ 분석기 전원 ON! <small>별빛 ${G.lmTarget}등급 맞추기 성공 +200점</small>`,2000);setTimeout(()=>{stopSensors();goS2()},2100)}
+function lightDone(){lmDoneF=true;setScore(200);stopSensors();stageClear('빛 센서 미션 성공',`별빛 ${G.lmTarget}등급 맞추기 +200점`,'L',goS2)}
 
 /* =========================================================
    🎵 센서 미션 2 — 소리 센서로 "나비야" 부르기
@@ -1837,7 +1908,7 @@ const SONG=[['도','도','솔','솔','라','라','솔'],['파','파','미','미'
 const SEQ=SONG.flat();
 let smIdx=0, smHint=false, AC2=null, micStream=null, analyser=null, micRaf=0, smHoldT=0, smLastT=0, smDoneF=false;
 function startSound(){
-  show('sm'); smIdx=0; smHint=false; smDoneF=false; smHoldT=0;
+  show('sm'); smIdx=0; smHint=false; smDoneF=false; smHoldT=0; smListen=6; renderListen();
   renderSm(); renderXylo(); setTimeout(()=>help('sm'),300);
 }
 function renderSm(){
@@ -1852,7 +1923,8 @@ function renderXylo(){
   $$('#smXylo button').forEach(b=>b.onclick=()=>{tone(NOTES[b.dataset.n],.45);hearNote(b.dataset.n,true)});
 }
 function tone(f,dur=.8){try{if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();const t=AC2.currentTime,o=AC2.createOscillator(),o2=AC2.createOscillator(),g=AC2.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;const g2=AC2.createGain();g2.gain.value=.15;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);o2.connect(g2).connect(g);g.connect(AC2.destination);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}catch(e){}}
-$('#smPlay').onclick=()=>{const n=SEQ[smIdx];if(n){tone(NOTES[n]);setScore(-10);toast('🔈 들어보기 <small>−10점 (절대음감이면 안 들어도 돼요!)</small>',1200)}};
+let smListen=6;function renderListen(){const b=$('#smPlay');if(b){b.textContent=`🔈 이 음 들어보기 (${smListen}번 남음)`;b.disabled=smListen<=0;b.style.opacity=smListen<=0?.45:1}}
+$('#smPlay').onclick=()=>{const n=SEQ[smIdx];if(!n)return;if(smListen<=0){toast('들어보기를 다 썼어요<small>진동수 표를 보고 맞혀 봐요!</small>',1500);return}smListen--;tone(NOTES[n]);renderListen()};
 $('#smHint').onclick=()=>{if(!smHint){smHint=true;setScore(-20);renderSm()}};
 function hearNote(n,fromKey){
   if(smDoneF)return; const want=SEQ[smIdx]; if(!want)return;
@@ -1892,7 +1964,7 @@ function micLoop(){
   if(smHoldT>=.4){smHoldT=0;hearNote(want,false)}
 }
 function soundDone(){smDoneF=true;stopMic();beep('win');setScore(200);toast('🎶 노래 완성! <small>숨은 노래는 "반짝반짝 작은 별"이었어요 · +200점</small>',2200);
-  setTimeout(()=>{SEQ.reduce((p,n,i)=>p.then(()=>new Promise(r=>{tone(NOTES[n],.35);setTimeout(r,i%7===6?640:340)})),Promise.resolve()).then(()=>setTimeout(()=>playCine('finale',win),500))},900)}
+  setTimeout(()=>{SEQ.reduce((p,n,i)=>p.then(()=>new Promise(r=>{tone(NOTES[n],.35);setTimeout(r,i%7===6?640:340)})),Promise.resolve()).then(()=>setTimeout(()=>stageClear('소리 센서 미션 성공','숨은 노래: 반짝반짝 작은 별 · +200점','S',()=>playCine('finale',win)),400))},900)}
 
 /* =========================================================
    🔐 로그인 · 수업 허브
@@ -2293,6 +2365,104 @@ setInterval(()=>{if(!document.hidden)ping(null,true)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(null,true)});
 // 단계마다 알리기
 const _wrap=(name,no,extra)=>{const f=window[name];if(typeof f!=='function')return;window[name]=function(...a){const r=f.apply(this,a);if(extra)extra();ping(no,true);return r}};
+
+
+/* =========================================================
+   🌠 별 피하기 — STAGE 1 도중 갑자기 등장하는 보너스 게임
+   ========================================================= */
+const DODGE_SEC=12, DODGE_HEARTS=3;
+let DG=null;
+function openDodge(){
+  if(!G||G.dodgeDone)return; G.dodgeDone=true; beep('bad');
+  openModal(`<div class="sh" style="background:linear-gradient(90deg,#ff7a6a,#ffb35c)"><span>🚨 긴급 상황</span></div><div class="sb"><div class="dgIntro"><div class="big">🌠</div><h3>유성우가 쏟아져요!</h3><p>손가락(마우스)으로 내 우주선 <b>🚀</b>을 움직여<br>별똥별을 <b>${DODGE_SEC}초</b> 동안 피하세요!</p><p style="font-size:15px;color:#3f6f86;margin-top:6px">성공하면 <b>보너스 최대 +250점</b> · 실패해도 감점 없어요</p></div><div class="dgBtns"><button class="dgSkip" id="dgSkip">다음에</button><button class="bAcc" id="dgGo">도전! ▶</button></div></div>`);
+  $('#sheet').classList.add('dodgeS');
+  $('#dgSkip').onclick=()=>closeModal();
+  $('#dgGo').onclick=startDodge;
+}
+function startDodge(){
+  const sb=$('#sheet .sb');
+  sb.innerHTML=`<div class="dgTop"><span class="hearts" id="dgHearts">❤️❤️❤️</span><span id="dgTime">${DODGE_SEC.toFixed(1)}초</span></div><canvas class="dgCv" id="dgCv"></canvas><div class="dgBar"><i id="dgBar"></i></div>`;
+  const cv=$('#dgCv'),d=Math.min(2,devicePixelRatio||1);
+  const Wc=Math.max(240,cv.clientWidth||300), Hc=Math.round(Math.min(Wc*1.25,innerHeight*.58));
+  cv.width=Wc*d;cv.height=Hc*d;cv.style.height=Hc+'px';const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const bg=Array.from({length:50},()=>({x:Math.random()*Wc,y:Math.random()*Hc,r:.5+Math.random()*1.3,v:10+Math.random()*30}));
+  DG={g,Wc,Hc,cv,px:Wc/2,py:Hc-56,tx:Wc/2,ty:Hc-56,pr:15,met:[],hearts:DODGE_HEARTS,inv:0,t:-3,spawn:0,last:performance.now(),bg,over:false,keys:{},shake:0};
+  const toLocal=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*(Wc/r.width),(e.clientY-r.top)*(Hc/r.height)]};
+  const mv=e=>{if(!DG)return;const [x,y]=toLocal(e);DG.tx=x;DG.ty=Math.max(Hc*.45,Math.min(Hc-20,y-30));e.preventDefault()};
+  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+  cv.addEventListener('pointermove',mv);
+  DG.kd=e=>{if(DG)DG.keys[e.key]=e.type==='keydown'};
+  addEventListener('keydown',DG.kd);addEventListener('keyup',DG.kd);
+  requestAnimationFrame(dodgeLoop);
+}
+function endDodgeListeners(){if(DG&&DG.kd){removeEventListener('keydown',DG.kd);removeEventListener('keyup',DG.kd)}}
+function dodgeLoop(now){
+  if(!DG||DG.over)return;
+  if(!$('#modal').classList.contains('on')||!$('#dgCv')){endDodgeListeners();DG=null;return}
+  const D=DG,g=D.g,Wc=D.Wc,Hc=D.Hc;let dt=Math.min(.05,(now-D.last)/1000);D.last=now;D.t+=dt;
+  // 이동
+  const sp=420*dt;if(D.keys.ArrowLeft)D.tx-=sp;if(D.keys.ArrowRight)D.tx+=sp;if(D.keys.ArrowUp)D.ty-=sp;if(D.keys.ArrowDown)D.ty+=sp;
+  D.tx=Math.max(D.pr,Math.min(Wc-D.pr,D.tx));D.ty=Math.max(Hc*.45,Math.min(Hc-20,D.ty));
+  const k=1-Math.pow(.0005,dt);D.px+=(D.tx-D.px)*k;D.py+=(D.ty-D.py)*k;
+  // 별똥별 생성
+  const play=D.t>=0;
+  if(play){const p=D.t/DODGE_SEC;D.spawn-=dt;if(D.spawn<=0){D.spawn=.42-.26*p;const r=9+Math.random()*9;const vx=(Math.random()-.5)*(60+120*p);
+      D.met.push({x:r+Math.random()*(Wc-2*r),y:-r-4,r,vx,vy:150+Math.random()*90+200*p,rot:Math.random()*6})}}
+  D.met.forEach(m=>{m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=dt*3;if(m.x<m.r||m.x>Wc-m.r)m.vx*=-1});
+  D.met=D.met.filter(m=>m.y<Hc+m.r+10);
+  // 충돌
+  if(D.inv>0)D.inv-=dt;
+  if(play&&D.inv<=0){for(const m of D.met){if(Math.hypot(m.x-D.px,m.y-D.py)<m.r+D.pr*.72){D.hearts--;D.inv=1.1;D.shake=.3;beep('bad');m.y=Hc+99;
+      $('#dgHearts').textContent='❤️'.repeat(D.hearts)+'🤍'.repeat(DODGE_HEARTS-D.hearts);if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}break}}}
+  // 그리기
+  g.save();if(D.shake>0){D.shake-=dt;g.translate((Math.random()-.5)*8,(Math.random()-.5)*8)}
+  const gr=g.createLinearGradient(0,0,0,Hc);gr.addColorStop(0,'#0a1f44');gr.addColorStop(1,'#050d1f');g.fillStyle=gr;g.fillRect(-10,-10,Wc+20,Hc+20);
+  D.bg.forEach(b=>{b.y+=b.v*dt;if(b.y>Hc)b.y=0;g.fillStyle='rgba(210,230,255,.7)';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()});
+  D.met.forEach(m=>{const tl=g.createLinearGradient(m.x,m.y,m.x-m.vx*.18,m.y-m.vy*.18);tl.addColorStop(0,'rgba(255,200,120,.9)');tl.addColorStop(1,'rgba(255,120,60,0)');
+    g.strokeStyle=tl;g.lineWidth=m.r*1.3;g.lineCap='round';g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x-m.vx*.18,m.y-m.vy*.18);g.stroke();
+    g.save();g.translate(m.x,m.y);g.rotate(m.rot);g.fillStyle='#ffd27a';g.shadowColor='#ff9a4a';g.shadowBlur=14;g.beginPath();
+    for(let i=0;i<10;i++){const a=i*Math.PI/5,rr=i%2?m.r*.5:m.r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();g.restore()});
+  if(!(D.inv>0&&Math.floor(D.inv*10)%2)){g.font=`${D.pr*2.2}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('🚀',D.px,D.py)}
+  g.restore();
+  if(!play){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,Wc,Hc);g.fillStyle='#fff';g.font='900 72px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(Math.ceil(-D.t)),Wc/2,Hc/2-10);
+    g.font='800 17px sans-serif';g.fillText('화면을 눌러 🚀를 움직여요',Wc/2,Hc/2+48)}
+  const left=Math.max(0,DODGE_SEC-Math.max(0,D.t));$('#dgTime').textContent=left.toFixed(1)+'초';$('#dgBar').style.width=Math.min(100,Math.max(0,D.t)/DODGE_SEC*100)+'%';
+  if(D.hearts<=0)return finishDodge(false);
+  if(D.t>=DODGE_SEC)return finishDodge(true);
+  requestAnimationFrame(dodgeLoop);
+}
+function finishDodge(ok){
+  const D=DG;D.over=true;endDodgeListeners();const hearts=D.hearts;DG=null;
+  const bonus=ok?100+50*hearts:0; if(bonus)setScore(bonus);
+  $('#sheet').classList.remove('dodgeS');
+  if(ok)popGet('유성우 통과!','🚀',`보너스 +${bonus}점`,`남은 하트 ${'❤️'.repeat(hearts)} · 다시 단서를 찾으러 가요!`,null,'계속 수사',null);
+  else popGet('아쉬워요!','💫','점수는 그대로예요',`별똥별에 ${DODGE_HEARTS}번 맞았어요. 다시 단서를 찾으러 가요!`,null,'계속 수사',null);
+  if(ok)beep('win');
+}
+
+/* =========================================================
+   🏆 실시간 순위표
+   ========================================================= */
+let rankT=0;
+async function loadRank(){
+  const box=$('#rkBody');if(!box)return;
+  try{ping(null,true)}catch(e){}
+  if(!SB){box.innerHTML='<div class="small">서버에 연결할 수 없어요</div>';return}
+  try{const {data,error}=await SB.rpc('hs_rank');if(error)throw error;if(!$('#rkBody'))return;
+    const teams=(data&&data.teams)||[],top=(data&&data.top)||[];const my=+(ME&&ME.team)||0;
+    const medal=i=>['🥇','🥈','🥉'][i]||(i+1);
+    $('#rkBody').innerHTML=teams.length?`<div class="rkList">${teams.map((t,i)=>`<div class="rkRow ${t.team===my?'me':''}"><span class="no">${medal(i)}</span><span class="tm">${t.team}조${t.team===my?' (우리 조)':''}<small>${t.n}명 · ${STAGES[t.stage]||'입장'}</small></span><span class="sc">${(t.avg||0).toLocaleString()}점</span></div>`).join('')}</div>`
+      +(top.length?`<div class="rkTop">⭐ <b>개인 TOP ${top.length}</b> · ${top.map((x,i)=>`${i+1}. ${esc(x.name)}(${x.team}조) ${x.score.toLocaleString()}`).join(' · ')}</div>`:'')
+      :'<div class="small" style="text-align:center;padding:20px">아직 기록이 없어요. 미션을 시작해 보세요!</div>';
+    $('#rkTime').textContent='조 점수 = 조원 점수의 평균 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
+  }catch(e){if($('#rkBody'))$('#rkBody').innerHTML='<div class="small">순위를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>'}
+}
+function openRank(){
+  openModal(`<div class="sh"><span>🏆 실시간 조별 순위</span><button class="xbtn" onclick="closeModal()">×</button></div><div class="sb"><div id="rkBody"><div class="small" style="text-align:center;padding:20px">불러오는 중…</div></div><div class="rkTime" id="rkTime"></div></div>`);
+  loadRank();clearInterval(rankT);rankT=setInterval(()=>{if(!$('#rkBody')||!$('#modal').classList.contains('on')){clearInterval(rankT);return}loadRank()},8000);
+}
+$('#rankFab').onclick=openRank;
+setInterval(()=>{const on=document.querySelector('.screen.on');const ok=on&&['brief','s1','lm','s2','s3','sm','win'].includes(on.id)&&ME&&+ME.team>=1;$('#rankFab').classList.toggle('on',!!ok)},700);
 
 /* =========================================================
    ✨ 반짝반짝 효과
