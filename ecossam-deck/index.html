@@ -1,0 +1,515 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에코쌤즈 · 따로 기록하고, 함께 바꾸다</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0} html,body{height:100%;background:#0f1f17;overflow:hidden}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;display:none}
+#stage>section.on{display:flex}
+#stage>section.on .rise,#stage>section.on .fade,#stage>section.on .pop{animation-play-state:running}
+video.fill{object-fit:cover}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:10px;opacity:0;transition:opacity .3s;z-index:9}
+body:hover #bar{opacity:1}
+#bar button{font:600 15px 'IBM Plex Sans KR',sans-serif;border:0;border-radius:999px;padding:8px 16px;background:#FFEB3B;color:#1D3B2A;cursor:pointer}
+#bar span{color:#fff;font:600 15px sans-serif;align-self:center;min-width:64px;text-align:center}
+:root{
+  --grass:#2FA463; --grass-deep:#1E7F4A; --ink:#1D3B2A; --lime:#C6DE3A; --leaf:#7CC242;
+  --sun:#FFEB3B; --cream:#FFFBE6; --paper:#F6FAF2; --mist:#5F7A68; --sky:#2B9BD6; --sky-d:#1C6E9C;
+  --amber:#D98E04; --rose:#D9365A; --line:#DDEBD3;
+}
+body{font-family:'IBM Plex Sans KR', 'Noto Sans KR', Arial, sans-serif; color:var(--ink);}
+section{position:relative; overflow:hidden; background:var(--paper); color:var(--ink); padding:88px 112px; display:flex; flex-direction:column; gap:32px; font-family:'IBM Plex Sans KR', Arial, sans-serif;
+  background-image:linear-gradient(rgba(47,164,99,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(47,164,99,.07) 1px, transparent 1px); background-size:48px 48px;}
+section.grass{background-color:var(--grass); color:#fff;
+  background-image:linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px);}
+section.deep{background-color:var(--ink); color:#fff;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);}
+section.bleed{padding:0; background:#000;}
+.fill{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+
+h1,h2,h3,.jua{font-family:'Jua', 'IBM Plex Sans KR', sans-serif; font-weight:400;}
+h1{font-size:150px; line-height:1.05;}
+h2{font-size:68px; line-height:1.2; color:var(--ink);}
+.grass h2,.deep h2{color:var(--sun);}
+h3{font-size:42px; line-height:1.25;}
+.lead{font-size:32px; line-height:1.55; color:var(--mist); font-weight:500;}
+.grass .lead,.deep .lead{color:#E8F7EC;}
+.small{font-size:25px; line-height:1.5; color:var(--mist); font-weight:500;}
+.grass .small,.deep .small{color:#D7EEDD;}
+b{font-weight:700;}
+
+.pill{align-self:flex-start; font-family:'Jua',sans-serif; font-size:32px; padding:8px 30px 10px; border-radius:999px; background:var(--grass); color:#fff; box-shadow:0 6px 0 var(--grass-deep);}
+.pill.solo{background:var(--sky); box-shadow:0 6px 0 var(--sky-d);}
+.pill.team{background:var(--sun); color:var(--ink); box-shadow:0 6px 0 var(--amber);}
+.pill.rose{background:var(--rose); box-shadow:0 6px 0 #9E2340;}
+.grass .pill:not(.solo):not(.team):not(.rose){background:#fff; color:var(--grass-deep); box-shadow:0 6px 0 rgba(0,0,0,.18);}
+
+.row{display:flex; gap:32px;}
+.col{display:flex; flex-direction:column; gap:20px;}
+.grow{flex:1;}
+.card{background:#fff; color:var(--ink); border:3px solid var(--line); border-radius:30px; padding:32px 36px; display:flex; flex-direction:column; gap:12px; box-shadow:0 8px 0 var(--line);}
+.card .txt{font-size:26px; line-height:1.55; color:var(--mist); font-weight:500;}
+.card .num{font-family:'Jua',sans-serif; font-size:84px; line-height:1; color:var(--grass);}
+.card .tag{font-family:'Jua',sans-serif; font-size:30px; color:var(--grass-deep);}
+.card.sunc{background:var(--cream); border-color:#F3DD7A; box-shadow:0 8px 0 #F3DD7A;}
+.card.sunc .num,.card.sunc .tag{color:var(--amber);}
+.card.dk{background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.22); box-shadow:none;}
+.card.dk .txt{color:#E3F3E7;} .card.dk .tag{color:var(--sun);} .card.dk .num{color:var(--sun);}
+
+.photo{position:relative; min-width:0; min-height:0; border-radius:30px; overflow:hidden; background:#ddd; border:10px solid #fff; box-shadow:0 18px 40px rgba(29,59,42,.28);}
+.photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;}
+.photo .cap{position:absolute; left:18px; bottom:18px; right:18px; font-family:'Jua',sans-serif; font-size:32px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.6);}
+.photo .badge{position:absolute; left:18px; top:18px; font-family:'Jua',sans-serif; font-size:26px; padding:6px 20px 8px; border-radius:999px; background:var(--sun); color:var(--ink);}
+.photo .badge.rose{background:var(--rose); color:#fff;}
+.photo .badge.green{background:var(--grass); color:#fff;}
+.tl{transform:rotate(-2.5deg);} .tr{transform:rotate(2deg);}
+
+.phone{border:12px solid var(--ink); border-radius:44px; object-fit:cover; background:var(--ink); box-shadow:0 18px 40px rgba(29,59,42,.3);}
+.figure{background:#fff; border:3px solid var(--line); border-radius:30px; padding:20px; object-fit:contain; box-shadow:0 8px 0 var(--line);}
+
+.big{font-family:'Jua',sans-serif; line-height:1;}
+.quote{font-family:'Jua',sans-serif; font-size:76px; line-height:1.25;}
+.hills{position:absolute; left:0; right:0; bottom:0; height:220px; pointer-events:none;}
+.hills::before{content:""; position:absolute; left:-10%; bottom:-140px; width:70%; height:300px; border-radius:50%; background:var(--lime);}
+.hills::after{content:""; position:absolute; right:-12%; bottom:-170px; width:75%; height:320px; border-radius:50%; background:var(--leaf);}
+
+@keyframes rise{from{opacity:0; transform:translateY(32px);} to{opacity:1; transform:translateY(0);}}
+@keyframes fadein{from{opacity:0;} to{opacity:1;}}
+@keyframes pop{0%{opacity:0; transform:scale(.85);} 70%{transform:scale(1.03);} 100%{opacity:1; transform:scale(1);}}
+.rise{animation:rise .6s ease-out both; animation-delay:calc(var(--i, 0) * 140ms);}
+.fade{animation:fadein .8s ease-out both; animation-delay:calc(var(--i, 0) * 140ms);}
+.pop{animation:pop .6s ease-out both; animation-delay:calc(var(--i, 0) * 160ms);}
+
+.src{position:absolute; left:112px; right:112px; bottom:26px; font-size:18px; line-height:1.4; color:var(--mist); font-weight:500; opacity:.9;}
+.grass .src,.deep .src{color:#D7EEDD;}
+.sdg{width:96px; height:96px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:'Jua',sans-serif; flex:none; line-height:1;}
+.sdg b{font-size:44px; font-weight:400;} .sdg i{font-style:normal; font-size:16px; margin-top:4px;}
+.scrim{position:absolute; inset:0; background:linear-gradient(90deg, rgba(16,40,26,.88) 0%, rgba(16,40,26,.62) 45%, rgba(16,40,26,0) 75%);}
+.scrim-b{position:absolute; inset:0; background:linear-gradient(0deg, rgba(16,40,26,.9) 0%, rgba(16,40,26,.35) 45%, rgba(16,40,26,0) 70%);}
+.over{position:absolute; color:#fff; display:flex; flex-direction:column; gap:22px;}
+.chip{font-family:'Jua',sans-serif; font-size:30px; padding:10px 26px 12px; border-radius:999px; background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.4); color:#fff;}
+.chip b{color:#FFEB3B; font-weight:400;}
+
+.steps{position:absolute; top:84px; right:112px; display:flex; align-items:center; gap:10px; font-family:'Jua',sans-serif; font-size:26px; z-index:5}
+.steps span{padding:8px 20px 10px; border-radius:999px; background:rgba(29,59,42,.07); color:#8AA394; white-space:nowrap}
+.steps i{width:22px; height:3px; background:#C9D9CC; border-radius:2px}
+.steps span.on{background:#1D3B2A; color:#FFEB3B}
+.steps span.done{color:#1E7F4A; background:rgba(47,164,99,.14)}
+.grass .steps span,.deep .steps span,.bleed .steps span{background:rgba(255,255,255,.14); color:rgba(255,255,255,.7)}
+.grass .steps i,.deep .steps i,.bleed .steps i{background:rgba(255,255,255,.35)}
+.grass .steps span.on,.deep .steps span.on,.bleed .steps span.on{background:#FFEB3B; color:#1D3B2A}
+.grass .steps span.done,.deep .steps span.done,.bleed .steps span.done{background:rgba(255,255,255,.22); color:#fff}
+
+.chip2{align-self:flex-start; font-family:'Jua',sans-serif; font-size:26px; padding:6px 18px 8px; border-radius:12px; background:#EAF4E4; color:#1E7F4A}
+.chip2.dk2{background:rgba(255,235,59,.16); color:#FFEB3B}
+
+</style></head><body>
+<div id="stage"><section id="intro" class="bleed" data-transition="fade">
+<video class="fill"   poster="a/zoom_still2.jpg" data-src="a/earth_intro.mp4" playsinline preload="none"></video>
+
+</section>
+
+<section id="cover" class="bleed" data-transition="fade">
+<img class="fill" src="a/cover_bg.jpg" alt="">
+<div style="position:absolute; left:0; right:0; top:110px; display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center">
+<p class="jua rise" style="--i:0; font-size:56px; color:#FFEB3B">기후행동 실천모임</p>
+<h1 class="rise" style="--i:1; font-size:190px; color:#fff; text-shadow:0 8px 0 rgba(0,0,0,.12)">에코쌤즈</h1>
+<p class="jua rise" style="--i:2; font-size:60px; color:#fff">따로 기록하고, 함께 바꾸다</p>
+<div class="row rise" style="--i:3; gap:24px; margin-top:12px"><span class="pill solo">따로</span><span class="pill team">함께</span></div>
+</div>
+<p class="rise" style="--i:4; position:absolute; right:56px; bottom:40px; font-size:26px; font-weight:700; color:#1D3B2A; background:rgba(255,255,255,.85); padding:10px 24px; border-radius:999px">송례중학교 과학교사 중심 교원학습공동체 · 이정연 · 신민화 · 정종화 · 이귀리</p>
+
+</section>
+
+<section id="problem">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill rose">우리 팀이 직면한 문제</span>
+<h2>우리가 마주한 문제: 도시 녹지의 생물상 균질화</h2>
+<div class="row" style="height:660px; gap:32px; align-items:stretch">
+<div class="col" style="flex:1; gap:18px">
+<div class="photo pop" style="--i:0; height:440px"><img src="a/school_nandina.jpg" alt="학교 운동장 가장자리의 남천과 성긴 빈 땅"><span class="badge">문제 ① 수종 균질화</span><p class="cap">우리 학교 운동장 가장자리</p></div>
+<p class="jua rise" style="--i:3; font-size:36px"><span style="color:#D98E04">수종 균질화</span></p>
+<p class="small rise" style="--i:3">어디를 가도 남천·주목·회양목, 소수 조경수가 반복</p>
+</div>
+<div class="col" style="flex:1; gap:18px">
+<div class="photo pop" style="--i:1; height:440px"><img src="a/seoyang.jpg" alt="위례 개발 경계부의 서양등골나물"><span class="badge rose">문제 ② 교란종 정착</span><p class="cap">위례 개발 경계부</p></div>
+<p class="jua rise" style="--i:4; font-size:36px">관리 공백지의 <span style="color:#D9365A">교란종 정착</span></p>
+<p class="small rise" style="--i:4">개발 경계부에서 서양등골나물 등 3종 확인</p>
+</div>
+<div class="col" style="flex:1; gap:18px">
+<div class="pop" style="--i:2; height:440px; border-radius:30px; background:#1D3B2A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; box-shadow:0 18px 40px rgba(29,59,42,.28)">
+<span class="pill" style="align-self:center; background:#FFEB3B; color:#1D3B2A; box-shadow:0 6px 0 #D98E04">문제 ③ 기초 자료 부재</span>
+<p class="big" style="font-size:220px; color:#FFEB3B">0</p>
+<p class="jua" style="font-size:34px; color:#fff">우리 동네 녹지 기록</p></div>
+<p class="jua rise" style="--i:5; font-size:36px">녹지의 질을 판단할 <span style="color:#2FA463">자료가 없다</span></p>
+<p class="small rise" style="--i:5">무엇이 어디에 있는지 몰라 바꿀 수도 없었다</p>
+</div>
+</div>
+<p class="src">생물상 균질화: McKinney(2006) <i>Biological Conservation</i>; Wheeler et al.(2017) <i>Landscape and Urban Planning</i> · 사진: 에코쌤즈 앱 기록(학생 11.25. 교정 기록 · 교사 생활권 기록) · 서양등골나물: 환경부(현 기후에너지환경부) 지정 생태계교란 생물</p>
+
+</section>
+
+<section id="answer">
+<span class="pill">발표 한눈에 보기</span>
+<h2>하나의 앱으로 함께 찾고, 함께 바꾼다</h2>
+<div class="row" style="height:500px; gap:0; align-items:stretch">
+<div class="col rise" style="--i:0; flex:1; gap:0; background:#fff; border-radius:34px; overflow:hidden; box-shadow:0 10px 0 #DDEBD3">
+<div style="position:relative; height:200px"><img src="a/samtrees.jpg" style="position:absolute; left:110px; right:16px; top:14px; bottom:14px; width:calc(100% - 126px); height:calc(100% - 28px); object-fit:contain; background:#fff" alt="앱이 찾아낸 결과: 남천·주목 3곳, 회양목·왕벚나무·사철나무·화살나무 2곳씩 동네가 달라도 같은 조경수">
+<div style="position:absolute; left:28px; top:24px; width:80px; height:80px; border-radius:50%; background:#2B9BD6; border:6px solid #fff; color:#fff; font-family:Jua; font-size:46px; display:flex; align-items:center; justify-content:center">1</div></div>
+<div class="col" style="padding:22px 32px; gap:12px">
+<p class="jua" style="font-size:40px; color:#2B9BD6; line-height:1">문제 인식</p>
+<p class="jua" style="font-size:46px; line-height:1.22; color:#1D3B2A">도시 녹지의<br>수종 균질화</p>
+<p class="chip2">찍으면 AI가 이름, GPS가 위치</p>
+</div></div>
+<div style="width:70px; display:flex; align-items:center; justify-content:center"><svg width="46" height="80" viewBox="0 0 46 80"><path d="M6 6 L38 40 L6 74" fill="none" stroke="#C6DE3A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="col rise" style="--i:1; flex:1; gap:0; background:#fff; border-radius:34px; overflow:hidden; box-shadow:0 10px 0 #DDEBD3">
+<div style="position:relative; height:200px"><img src="a/cheungkkot.jpg" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover" alt="학교 화단에 심은 층꽃나무가 보라색 꽃을 피운 모습">
+<div style="position:absolute; left:28px; top:24px; width:80px; height:80px; border-radius:50%; background:#2FA463; border:6px solid #fff; color:#fff; font-family:Jua; font-size:46px; display:flex; align-items:center; justify-content:center">2</div></div>
+<div class="col" style="padding:22px 32px; gap:12px">
+<p class="jua" style="font-size:40px; color:#2FA463; line-height:1">실천</p>
+<p class="jua" style="font-size:46px; line-height:1.22; color:#1D3B2A">빈 화단에<br>자생식물을 심었다</p>
+<p class="chip2">15 m 격자 진단으로 심을 곳 결정</p>
+</div></div>
+<div style="width:70px; display:flex; align-items:center; justify-content:center"><svg width="46" height="80" viewBox="0 0 46 80"><path d="M6 6 L38 40 L6 74" fill="none" stroke="#C6DE3A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="col rise" style="--i:2; flex:1; gap:0; background:#1D3B2A; border-radius:34px; overflow:hidden; box-shadow:0 10px 0 #0E2117">
+<div style="position:relative; height:200px"><img src="a/s3share.jpg" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 60%" alt="학생들이 휴대폰으로 학교 식물 카드를 서로 보여 주는 모습">
+<div style="position:absolute; left:28px; top:24px; width:80px; height:80px; border-radius:50%; background:#FFEB3B; border:6px solid #fff; color:#1D3B2A; font-family:Jua; font-size:46px; display:flex; align-items:center; justify-content:center">3</div></div>
+<div class="col" style="padding:22px 32px; gap:12px">
+<p class="jua" style="font-size:40px; color:#FFEB3B; line-height:1">문제 해결</p>
+<p class="jua" style="font-size:46px; line-height:1.22; color:#fff">균질한 화단에 다양성을,<br>아이들이 바뀌었다</p>
+<p class="chip2 dk2">같은 방법으로 재진단 · QR로 공유</p>
+</div></div>
+</div>
+<div class="rise" style="--i:3; position:relative; margin-top:6px; height:150px; border-radius:34px; background:#2FA463; box-shadow:0 8px 0 #1E7F4A; display:flex; align-items:center; gap:30px; padding:0 34px 0 0; overflow:hidden">
+<div style="width:260px; height:150px; flex:none; position:relative"><img src="a/appmap.jpg" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover" alt="에코쌤즈 앱 지도 화면: 교사별·군락별 기록 위치"></div>
+<div class="col" style="gap:6px; flex:1">
+<p class="jua" style="font-size:44px; color:#fff; line-height:1.1">에코쌤즈 앱 <span style="color:#FFEB3B">= 우리 모두의 지도</span></p>
+<p style="font-size:27px; color:#E8F7EC; font-weight:500">교사·학생의 기록과 IoT 센서의 CO₂가 한 지도에 모여, 함께 보고 함께 해결</p>
+</div>
+<div class="col" style="gap:8px; flex:none; align-items:flex-end"><span class="pill solo" style="font-size:28px; align-self:auto">따로 기록</span><span class="pill team" style="font-size:28px; align-self:auto">함께 해결</span></div>
+</div>
+
+</section>
+
+<section id="method" class="grass">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill">문제를 찾는 방법</span>
+<h2>따로 기록하고, 같이 진단하고, 함께 바꾼다</h2>
+<div class="row" style="flex:1; gap:48px; align-items:stretch">
+<div class="photo fade" style="--i:0; width:720px; border-color:#fff"><img src="a/z14.jpg" alt="위례 신도시 송례중학교 일대 위성사진"><span class="badge">위례 신도시 · 송례중</span>
+<div style="position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-44px 0 0 -22px; background:#D9365A; border:6px solid #fff; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 6px 14px rgba(0,0,0,.4)"></div></div>
+<div class="col grow" style="gap:18px">
+<div class="card rise" style="--i:1; flex-direction:row; align-items:center; gap:26px; padding:24px 30px"><span class="pill solo">01 따로</span><div><p class="jua" style="font-size:38px">생활권 기록</p><p class="txt">교사 4명이 출퇴근길·동네에서 같은 방법으로 110건</p></div></div>
+<div class="card rise" style="--i:2; flex-direction:row; align-items:center; gap:26px; padding:24px 30px"><span class="pill team">02 같이</span><div><p class="jua" style="font-size:38px">학교 진단</p><p class="txt">교사 예비 조사 → 학생 탐사대와 교정 89건</p></div></div>
+<div class="card rise" style="--i:3; flex-direction:row; align-items:center; gap:26px; padding:24px 30px"><span class="pill">03 처방</span><div><p class="jua" style="font-size:38px">자생식물 식재</p><p class="txt">화단 빈 공간에 씨앗부터 기른 모종</p></div></div>
+<div class="card rise" style="--i:4; flex-direction:row; align-items:center; gap:26px; padding:24px 30px"><span class="pill rose">04 재진단</span><div><p class="jua" style="font-size:38px">다시 잰다</p><p class="txt">식재 후 교정 재조사, 2027년 같은 방법</p></div></div>
+<p class="small rise" style="--i:5">다섯 생활권: 대모산 자락 · 위례 신도시 · 둔촌 텃밭 · 강남 도심 · 구의역</p>
+</div>
+</div>
+<p class="src">위성사진: Esri World Imagery · 기록 수: 에코쌤즈 앱(생활권 110건, 교정 89건)</p>
+
+</section>
+
+<section id="tools">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill">도구</span>
+<h2>과학교사가 직접 만든 측정 도구</h2>
+<div class="row" style="height:640px; gap:44px; align-items:stretch">
+<div class="row" style="width:1040px; height:640px; gap:20px">
+<div class="photo pop" style="--i:0; flex:1.35"><img src="a/sensor.jpg" alt="직접 조립한 이지메이커 나노 보드와 CO2 센서"><span class="badge">직접 조립 · 자체 펌웨어</span><p class="cap">ESP32-C3 보드 + SCD4x CO₂ 센서</p></div>
+<div class="col" style="flex:1; gap:20px">
+<div class="photo pop" style="--i:1; flex:1"><img src="a/window.jpg" alt="교실 창가에 설치한 측정 장치"><p class="cap">교실 창가 · 1분 자동 전송</p></div>
+<div class="photo pop" style="--i:2; flex:1"><img src="a/river_sensor.jpg" style="object-position:50% 80%" alt="하천변에서 노트북으로 실시간 측정값을 보는 모습"><p class="cap">하천변 현장 측정</p></div>
+</div>
+</div>
+<div class="col grow" style="gap:16px">
+<div class="card rise" style="--i:3; padding:20px 26px; gap:4px"><p class="tag">AI 동정 + 교사 검증</p><p class="txt">사진 1장 → 판별 근거·복수 후보, 199건 전수 확인</p></div>
+<div class="card rise" style="--i:4; padding:20px 26px; gap:4px"><p class="tag">기상 연동 광합성 모델</p><p class="txt">촬영 순간 일사·기온·습도, 엽면적지수, C3·C4</p></div>
+<div class="card rise" style="--i:5; padding:20px 26px; gap:4px"><p class="tag">Web-GIS 15m 격자</p><p class="txt">어디에 무엇이 부족한지 지도에서 보임</p></div>
+<div class="card sunc rise" style="--i:6; padding:20px 26px; gap:4px"><p class="tag">광음향 NDIR CO₂ 센서</p><p class="txt">Sensirion SCD4x, 온습도 자동 보정, 1분 평균 Wi-Fi 전송</p></div>
+</div>
+</div>
+<p class="src">AI 동정 결과는 과학과 교원학습공동체가 199건 전수 확인 · 측정 장치: 이지메이커 나노 보드(ESP32-C3) + Sensirion SCD4x 모듈(I²C), 펌웨어 자체 개발</p>
+
+</section>
+
+<section id="find1">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill solo">발견 ① 따로</span>
+<h2>숲에서 멀어질수록, 녹지는 ‘심은 식물’로만 채워진다</h2>
+<div class="row" style="flex:1; gap:40px; align-items:stretch">
+<div class="photo tl pop" style="--i:0; width:520px"><img src="a/sansuguk.jpg" alt="대모산 자락의 산수국"><span class="badge green">대모산 자락</span>
+<div style="position:absolute; right:22px; bottom:14px; text-align:right"><p class="big" style="font-size:150px; color:#FFEB3B; text-shadow:0 4px 16px rgba(0,0,0,.5)">69%</p><p class="jua" style="font-size:28px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.6)">저절로 자란 식물</p></div></div>
+<div class="photo tr pop" style="--i:1; width:520px"><img src="a/gn_namcheon.jpg" alt="강남 도심 화단의 남천"><span class="badge rose">강남 도심 · 구의역</span>
+<div style="position:absolute; right:22px; bottom:14px; text-align:right"><p class="big" style="font-size:150px; color:#fff; text-shadow:0 4px 16px rgba(0,0,0,.5)">0%</p><p class="jua" style="font-size:28px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.6)">전부 심은 조경수</p></div></div>
+<div class="col grow" style="gap:16px; justify-content:center">
+<img class="figure fade" style="--i:2; width:100%; height:430px" src="a/figA.png" alt="저절로 자란 식물 비율: 대모산 69%, 위례 51%, 학교 26%, 둔촌 8%, 강남 0%, 구의역 0%와 학교와 겹치는 종 수">
+<p class="lead rise" style="--i:3; font-size:28px">강남과 학교가 겹치는 5종은 <b>모두 조경수</b></p>
+</div>
+</div>
+<p class="src">자료: 에코쌤즈 앱 기록 199건(2026년 9~11월) · 지역별 11~47건으로 표본이 작아 경향으로 해석</p>
+
+</section>
+
+<section id="find2">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill solo">발견 ① 따로</span>
+<h2>도심은 균질화되고, 경계부는 관리가 비었다</h2>
+<div class="row" style="flex:1; gap:56px; align-items:stretch">
+<div class="col" style="width:640px; gap:18px">
+<p class="jua rise" style="--i:0; font-size:40px; color:#D98E04">균질화: 동네를 잇는 공통분모 = 조경수</p>
+<div class="row" style="height:560px; gap:20px">
+<div class="photo grow pop" style="--i:2"><img src="a/gu_hoeyang.jpg" alt="구의역 화단의 회양목"><span class="badge">구의역 역세권</span><p class="cap">회양목 · 2곳 반복</p></div>
+</div>
+<p class="small rise" style="--i:3">남천·주목 3곳 · 사철나무 · 왕벚나무 · 화살나무 2곳 → <b>수종 균질화</b></p>
+</div>
+<div class="col grow" style="gap:18px">
+<p class="jua rise" style="--i:4; font-size:40px; color:#D9365A">저절로 자란다 ≠ 건강하다: 생태계교란 생물</p>
+<div class="row" style="height:560px; gap:20px">
+<div class="photo grow pop" style="--i:5"><img src="a/dokkaebi.jpg" alt="도깨비가지"><span class="badge rose">위례 경계부</span><p class="cap">도깨비가지</p></div>
+<div class="photo grow pop" style="--i:7"><img src="a/hwansam.jpg" alt="환삼덩굴"><span class="badge rose">둔촌 텃밭</span><p class="cap">환삼덩굴</p></div>
+</div>
+<p class="small rise" style="--i:8">서양등골나물 포함 세 종(각 1건) 모두 국가 지정 생태계교란 생물 → <b>관리 공백</b></p>
+</div>
+</div>
+<p class="src">생태계교란 생물: 「생물다양성 보전 및 이용에 관한 법률」에 따라 환경부(현 기후에너지환경부)가 지정·고시 · 각 종 1건씩 기록 · 사진: 에코쌤즈 앱 기록</p>
+
+</section>
+
+<section id="find3">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill team">발견 ② 같이</span>
+<h2>우리 학교는 신도시 조경을 닮았다</h2>
+<div class="row" style="flex:1; align-items:center; gap:56px">
+<img class="phone fade" style="--i:0; width:316px; height:684px" src="a/s3_school.jpg" alt="웹앱의 같이 화면: 교정 89건 49종, 심은 72%·저절로 26%, 구역별 기록과 빈 구역 후보">
+<div class="col grow" style="gap:22px">
+<div class="row" style="gap:26px; align-items:stretch">
+<div class="card sunc grow rise" style="--i:1"><p class="tag">다양성 부족 · 화단</p><p class="num">23%</p><p class="txt">화단 기록 중 남천. 저절로 자란 식물은 10%뿐</p></div>
+<div class="card grow rise" style="--i:2"><p class="tag">밀도 부족 · 가장자리·틈새·담장</p><p class="num">1.50~1.99</p><p class="txt">AI 추정 엽면적지수. 화단 2.72보다 성김</p></div>
+</div>
+<div class="photo pop" style="--i:3; height:330px"><img src="a/bedstudents.jpg" style="object-position:50% 70%" alt="남천이 심긴 학교 화단 앞에서 휴대폰으로 식물을 기록하는 학생 탐사대"><span class="badge">학생 탐사대 20명</span><p class="cap">교정 89건 중 85건을 학생이 직접 기록</p></div>
+<p class="small rise" style="--i:4">엽면적지수는 사진 기반 AI 추정값이므로 상대 비교로만 해석</p>
+</div>
+</div>
+<p class="src">자료: 에코쌤즈 앱 교정 기록 89건(학생 85건) · 엽면적지수(LAI)는 사진 기반 AI 추정값으로 상대 비교에만 사용</p>
+
+</section>
+
+<section id="flip" class="grass" style="justify-content:center; gap:40px">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill">가설이 뒤집혔다</span>
+<p class="rise" style="--i:0; font-size:44px; line-height:1.4; color:#E8F7EC">“균질화된 녹지는 광합성도 적을 것이다.”</p>
+<div class="row rise" style="--i:1; align-items:flex-end; gap:64px">
+<div><p style="font-size:30px; color:#E8F7EC">심은 식물 LAI</p><p class="big" style="font-size:190px; color:#FFEB3B">3.23</p></div>
+<p class="big" style="font-size:120px">&gt;</p>
+<div><p style="font-size:30px; color:#E8F7EC">저절로 자란 식물 LAI</p><p class="big" style="font-size:190px">2.40</p></div>
+</div>
+<p class="quote pop" style="--i:3">문제는 탄소 흡수량이 아니라,<br>기후 스트레스를 견디는 <span style="color:#FFEB3B">회복력</span>이었다</p>
+<p class="rise" style="--i:4; font-size:28px; color:#E8F7EC; position:relative; z-index:1">수종 다양성이 낮으면 병해충·폭염·가뭄에 함께 무너진다 · 도시 수목 다양성 기준: 한 종 10%·한 속 20%·한 과 30% 이하(10-20-30 규칙)</p>
+<div class="hills"></div>
+<p class="src">자료: 에코쌤즈 앱 기록 199건의 AI 추정 엽면적지수(LAI) 평균 · 상대 비교값 · 10-20-30 규칙: Santamour(1990)</p>
+
+</section>
+
+<section id="trust">
+<div class="steps"><span class="on">STEP 1 · 문제 인식</span><i></i><span>2 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill">문제 인식의 근거</span>
+<h2>믿을 수 있는 데이터: 검증하고, 한계를 밝힌다</h2>
+<div class="row" style="height:640px; align-items:stretch; gap:28px">
+<div class="photo pop" style="--i:0; width:560px"><img src="a/verify.jpg" alt="교사 네 명이 자료를 펼쳐 놓고 함께 검토하는 협의"><span class="badge">교원학습공동체 협의</span><p class="cap">AI 동정 199건을 함께 검증</p></div>
+<div class="card grow rise" style="--i:1"><p class="tag">전수 검증</p><p class="num">199건</p><p class="txt">AI 동정 평균 신뢰도 64% → 과학과 교원학습공동체가 전부 확인. 구절초를 마거리트로 본 오류를 바로잡고, 판정할 수 없는 6건은 따로 분리해 원인 분석</p></div>
+<div class="card sunc grow rise" style="--i:2"><p class="tag">해석의 한계</p><h3>‘경향’으로 읽는다</h3><p class="txt">지역별 기록 11~47건으로 표본이 작고 조사 노력이 같지 않음. 엽면적지수는 사진 기반 AI 추정값이라 상대 비교로만 사용</p></div>
+<div class="card grow rise" style="--i:3"><p class="tag">다음 검증</p><h3>같은 방법으로 다시</h3><p class="txt">2027년 구역별 경로·시간을 정한 같은 노력량 재조사, 지점별 불투수면 비율, 밀폐 용기 광합성 실험</p></div>
+</div>
+<p class="src">AI 동정 신뢰도: 에코쌤즈 앱 기록 199건 평균</p>
+
+</section>
+
+<section id="demo" class="bleed" data-transition="fade">
+<video class="fill"   poster="a/demo_still.jpg" data-src="a/demo_16x9.mp4" playsinline preload="none"></video>
+
+</section>
+
+<section id="carbon">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="on">STEP 2 · 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill team">실천 · 탄소를 보이게</span>
+<h2>직접 만든 센서로, 보이지 않던 탄소를 숫자로</h2>
+<div class="row" style="height:660px; align-items:stretch; gap:40px">
+<img class="figure fade" style="--i:0; width:700px; height:640px" src="a/figD2.png" alt="교실 CO2 1분 간격 측정 그래프: 창문 닫은 수업 평균 1,702ppm, 추운 날 환기 직후 재상승, 창문 연 수업 602ppm, 기준 1,000ppm">
+<div class="col grow" style="gap:18px">
+<div class="photo pop" style="--i:1; height:300px"><img src="a/class1778.jpg" style="object-position:40% 30%" alt="수업 중인 교실에서 노트북 화면에 CO2 1,778ppm과 환기 필요 알림이 뜬 모습"><span class="badge rose">수업 중 실시간</span><p class="cap">1,778 ppm · ‘환기 필요’ 알림</p></div>
+<div class="row rise" style="--i:2; gap:22px; align-items:baseline"><p style="font-family:Jua; font-size:104px; line-height:1; color:#D9365A">1,702</p><p class="small">ppm · 창문 닫은 수업<br>30분 내내 기준 초과</p></div>
+<div class="row rise" style="--i:3; gap:22px; align-items:baseline"><p style="font-family:Jua; font-size:104px; line-height:1; color:#2FA463">602</p><p class="small">ppm · 같은 교실, 창문 연 수업</p></div>
+<p class="small rise" style="--i:4"><b>173분 중 109분</b> 기준 초과 (3학년 2반 누적)</p>
+</div>
+</div>
+<p class="src">측정: 자체 제작 IoT CO₂ 센서, 교실 2곳·교무실 1곳 1분 간격 324분(2026.11.) · 602ppm은 이상값 보정 평균 · 기준: 학교보건법 시행규칙 [별표 4의2] 공기질 등의 유지·관리기준, 교사 이산화탄소 1,000ppm 이하(기계 환기장치로 주된 환기를 하는 경우 1,500ppm 이하)</p>
+
+</section>
+
+<section id="sensor">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="on">STEP 2 · 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill team">측정의 신뢰성</span>
+<h2>센서의 원리와 오차까지 밝힌다</h2>
+<div class="row" style="height:660px; gap:44px; align-items:stretch">
+<div class="col" style="width:500px; gap:18px">
+<div class="photo pop" style="--i:0; flex:1"><img src="a/teachsensor.jpg" alt="교사가 수업 중 학생들에게 ESP32-C3 보드와 CO2 센서 모듈을 들어 보이는 모습"><span class="badge green">수업에서 직접 소개</span><p class="cap">보드 + SCD4x 센서 모듈</p></div>
+<div class="photo pop" style="--i:1; flex:1"><img src="a/meter.jpg" alt="시판 공기질 측정기와 직접 만든 CO2 측정 장치를 나란히 놓고 비교하는 모습"><span class="badge">교차 비교</span><p class="cap">시판 측정기와 나란히 측정</p></div>
+</div>
+<div class="col grow" style="gap:14px">
+<div class="card rise" style="--i:1; flex-direction:row; gap:24px; padding:20px 28px; align-items:baseline"><p class="tag" style="width:150px; flex:none">센서</p><p class="txt" style="font-size:27px; color:#1D3B2A"><b>Sensirion SCD4x</b> · 광음향 비분산적외선(PA-NDIR)</p></div>
+<div class="card rise" style="--i:2; flex-direction:row; gap:24px; padding:20px 28px; align-items:baseline"><p class="tag" style="width:150px; flex:none">원리</p><p class="txt" style="font-size:27px">CO₂가 4.26 µm 적외선을 흡수할 때 생기는 미세한 압력파(소리)를 검출</p></div>
+<div class="card rise" style="--i:3; flex-direction:row; gap:24px; padding:20px 28px; align-items:baseline"><p class="tag" style="width:150px; flex:none">정확도</p><p class="txt" style="font-size:27px">±(50 ppm + 측정값의 5%), 400~2,000 ppm 구간</p></div>
+<div class="card rise" style="--i:4; flex-direction:row; gap:24px; padding:20px 28px; align-items:baseline"><p class="tag" style="width:150px; flex:none">보정</p><p class="txt" style="font-size:27px">내장 온·습도 센서로 칩에서 자동 보정</p></div>
+<div class="card rise" style="--i:5; flex-direction:row; gap:24px; padding:20px 28px; align-items:baseline"><p class="tag" style="width:150px; flex:none">처리</p><p class="txt" style="font-size:27px">ESP32-C3 · 1분 평균 · 이상값 햄펠 필터 · Wi-Fi 실시간 전송(끊기면 저장 후 재전송)</p></div>
+<div class="card rise" style="--i:6; background:#1D3B2A; border-color:#1D3B2A; box-shadow:none; padding:22px 28px">
+<p class="jua" style="font-size:30px; color:#FFEB3B">오차를 최대로 잡아도</p>
+<p style="font-size:28px; line-height:1.5; color:#fff">창문 닫은 수업 <b>1,702 ± 135 ppm</b> → 여전히 기준(1,000) 초과<br>창문 연 수업 <b>602 ± 80 ppm</b> → 기준 이내</p></div>
+</div>
+</div>
+<p class="src">사양: Sensirion SCD4x 제조사 자료(SCD40 기준) · 기준: 학교보건법 시행규칙 [별표 4의2] 교사 이산화탄소 1,000ppm 이하</p>
+
+</section>
+
+<section id="actions">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="on">STEP 2 · 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill team">네 가지 실천</span>
+<h2>네 가지 기후행동</h2>
+<div class="row" style="flex:1; align-items:stretch; gap:36px">
+<div class="col" style="width:620px; gap:16px">
+<div class="row" style="flex:1; gap:18px">
+<div class="photo grow pop" style="--i:0"><img src="a/bed.jpg" alt="화단 빈 공간에 심은 자생식물과 팻말"><span class="badge green">11.1. 식재</span><p class="cap">빈 화단에 자생식물과 팻말</p></div>
+<div class="photo grow pop" style="--i:1"><img src="a/hoverfly.jpg" alt="심은 층꽃나무를 찾아온 꽃등에류"><span class="badge">먹이원 확인</span><p class="cap">층꽃나무 + 꽃등에</p></div>
+</div>
+<p class="small rise" style="--i:2">개화 릴레이 <b>꿀풀</b> 초여름 → <b>층꽃나무</b> 8~9월 → <b>구절초</b> 9~11월 · 곤충 먹이원이 끊기지 않는 기후 적응형 녹지</p>
+</div>
+<div class="col grow" style="gap:20px">
+<div class="row" style="flex:1; gap:20px; align-items:stretch">
+<div class="card grow rise" style="--i:3"><p class="tag">기록하기</p><p class="num">305</p><p class="txt">교사 110 · 학생 탐사대 85 · 관찰일지 99건</p></div>
+<div class="card grow rise" style="--i:4"><p class="tag">심기</p><p class="num">6.6㎡</p><p class="txt">씨앗부터 기른 모종 약 20개 · 팻말 3 · 교사 4·학생 40</p></div>
+</div>
+<div class="row" style="flex:1; gap:20px; align-items:stretch">
+<div class="card sunc grow rise" style="--i:5"><p class="tag">되살리기</p><p class="jua" style="font-size:56px; color:#D98E04; line-height:1.1">허브 스와그</p><p class="txt">가지치기로 버려지는 측백 가지·잎을 자원으로</p></div>
+<div class="card grow rise" style="--i:6"><p class="tag">알리기</p><p class="num">1,200</p><p class="txt">교내·컨퍼런스·호수공원 사진전 · QR 이름표</p></div>
+</div>
+</div>
+<img class="phone fade" style="--i:7; width:300px; height:650px; align-self:center" src="a/c_zelkova.jpg" alt="QR 식물 이름표를 찍으면 열리는 학교 식물 카드: 느티나무">
+</div>
+<p class="src">개화기: 꿀풀 5~7월(위키백과)·7~8월(한국민족문화대백과), 층꽃나무 8~9월(국립수목원), 구절초 9~11월(한국민족문화대백과) · 관람 인원: 교내 약 1,100명 + 컨퍼런스 약 100명</p>
+
+</section>
+
+<section id="town" class="grass">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="on">STEP 2 · 실천</span><i></i><span>3 문제 해결</span></div>
+<span class="pill">실천 · 알리기</span>
+<h2>지나가던 주민이 걸음을 멈추고, 물었다</h2>
+<div class="row" style="height:640px; gap:22px; align-items:stretch">
+<div class="photo pop" style="--i:0; flex:1.5"><img src="a/park1.jpg" alt="근린공원 쉼터에 걸린 에코쌤즈 식물 액자와 지나가는 주민"><span class="badge">근린공원 · 1주간</span><p class="cap">‘심은 식물’과 ‘저절로 자란 식물’을 구분한 액자</p></div>
+<div class="col" style="flex:1; gap:22px">
+<div class="photo pop" style="--i:1; flex:1"><img src="a/lake.jpg" alt="위례호수공원 산책로 난간에 걸린 식물 사진"><p class="cap">위례호수공원 산책로</p></div>
+<div class="photo pop" style="--i:2; flex:1"><img src="a/field.jpg" alt="학교 운동장 컨퍼런스 행사장 전경"><p class="cap">컨퍼런스 · 학생·주민·학부모</p></div>
+</div>
+<div class="col" style="width:400px; gap:22px; justify-content:center">
+<div class="rise" style="--i:3"><p class="big" style="font-size:120px; color:#FFEB3B">1,200</p><p class="jua" style="font-size:32px">교내·컨퍼런스 관람(명)</p></div>
+<div class="card dk rise" style="--i:4"><p class="txt" style="font-size:28px">운동하던 주민, 집으로 가던 주민이 식물 이름과 ‘심은 것/저절로 난 것’의 차이를 물어 옴</p></div>
+<p class="small rise" style="--i:5">다음 계획: 계절마다 1주 → 한 달 이상, 지역 상설 전시로</p>
+</div>
+</div>
+<p class="src">관람 인원: 교내 약 1,100명 + 컨퍼런스 약 100명 · 호수공원·근린공원 야외 관람 인원은 집계하지 않음</p>
+
+</section>
+
+<section id="students" class="bleed" data-transition="fade">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="done">2 실천</span><i></i><span class="on">STEP 3 · 문제 해결</span></div>
+<img class="fill" src="a/students.jpg" alt="쉬는 시간 교정에서 쪼그려 앉아 식물을 기록하는 학생들">
+<div class="scrim"></div>
+<div class="over" style="left:112px; top:150px; width:1000px">
+<span class="pill team rise" style="--i:0">해결하고 있다 · 학생</span>
+<p class="jua rise" style="--i:1; font-size:62px; line-height:1.3">새와 곤충만 보던 아이들이<br>쉬는 시간마다 화단에 <span style="color:#FFEB3B">엎드린다</span></p>
+<div class="rise" style="--i:2; border-left:8px solid #FFEB3B; padding:8px 0 8px 32px; margin-top:12px">
+<p style="font-size:38px; line-height:1.55; font-weight:500">“구절초를 돌보며 깨달은 것은 식물은 정직하다는 점이다. … 나 또한 내 일상에 조금 더 <b style="color:#FFEB3B">책임감</b>을 가져야겠다는 생각을 하게 되었다.”</p>
+<p style="font-size:26px; color:#D7EEDD; margin-top:10px">관찰일지 중 · 신○아 학생</p>
+</div>
+<div class="row rise" style="--i:3; gap:16px; flex-wrap:wrap; margin-top:18px">
+<span class="chip">한 번 온 학생 <b>이탈 0</b></span>
+<span class="chip">국립생태원 탐구대회 <b>1위</b></span>
+<span class="chip">시드볼트 종자 <b>3종</b> 기탁 예정</span>
+</div>
+</div>
+<p class="src" style="color:#D7EEDD">이탈 0: 교사 관찰 · 국립생태원 생태동아리 탐구대회(2026.10.24.) · 백두대간 글로벌 시드볼트 기탁 2026년 12월 예정</p>
+
+</section>
+
+<section id="change">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="done">2 실천</span><i></i><span class="on">STEP 3 · 문제 해결</span></div>
+<span class="pill solo">해결하고 있다 · 교사</span>
+<h2>기록하는 교사, 건네는 교사, 걷는 교사</h2>
+<div class="row" style="flex:1; gap:40px; align-items:stretch">
+<div class="row" style="width:1000px; gap:18px">
+<div class="photo pop" style="--i:0; flex:1"><img src="a/meeting.jpg" alt="교사 네 명이 데이터를 함께 해석하는 협의"><p class="cap">데이터를 함께 해석</p></div>
+<div class="photo pop" style="--i:1; flex:1"><img src="a/biotope.jpg" alt="교사들이 미니 비오톱 모형을 만드는 모습"><p class="cap">먼저 만들어 보기</p></div>
+<div class="photo pop" style="--i:2; flex:1"><img src="a/pollenboard.jpg" alt="교사들이 복도 게시판에 식물 사진 전시를 함께 꾸미는 뒷모습"><p class="cap">학생 작품 전시를 함께</p></div>
+</div>
+<div class="col grow" style="gap:20px">
+<div class="card rise" style="--i:3"><p class="tag">기록하는 교사</p><p class="txt">4명 모두 자기 생활권 녹지를 데이터로 기록(110건), 199건을 함께 검증</p></div>
+<div class="card rise" style="--i:4"><p class="tag">도구를 건네는 교사</p><p class="txt">교사의 기록 방식을 학생용 관찰일지·탐사 도구로 바꿔 건넴 → 학생 123명 참여</p></div>
+<div class="card sunc rise" style="--i:5"><p class="tag">걷는 교사</p><p class="txt">자가용 출퇴근 4명 → 이틀에 한 번꼴 도보, 출장은 함께 타기</p></div>
+</div>
+</div>
+
+</section>
+
+<section id="sdgs">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="done">2 실천</span><i></i><span class="on">STEP 3 · 문제 해결</span></div>
+<span class="pill">SDGs</span>
+<h2>우리의 기후행동, 세계의 목표와 이어진다</h2>
+<div class="row" style="flex:1; gap:36px; align-items:stretch">
+<div class="col" style="flex:1.25; gap:18px">
+<p class="jua rise" style="--i:0; font-size:34px; color:#1E7F4A">핵심 연결</p>
+<div class="card rise" style="--i:1; flex-direction:row; align-items:center; gap:28px"><div class="sdg" style="background:#3F7E44"><b>13</b><i>13.3</i></div><div><p class="jua" style="font-size:36px">기후변화 교육·인식·역량 강화</p><p class="txt">교사 공동체 연수 · 학생 탐사대 · 사진전 약 1,200명 · CO₂를 숫자로 보기</p></div></div>
+<div class="card rise" style="--i:2; flex-direction:row; align-items:center; gap:28px"><div class="sdg" style="background:#56C02B"><b>15</b><i>15.5</i></div><div><p class="jua" style="font-size:36px">생물다양성 손실 방지</p><p class="txt">199건·119종 기록 · 화단 빈 공간에 자생식물 식재</p></div></div>
+<div class="card rise" style="--i:3; flex-direction:row; align-items:center; gap:28px"><div class="sdg" style="background:#C5192D"><b>4</b><i>4.7</i></div><div><p class="jua" style="font-size:36px">지속가능발전교육</p><p class="txt">따로 또 같이: 교사의 기록 도구가 학생의 탐구 도구로</p></div></div>
+</div>
+<div class="col grow" style="gap:18px">
+<p class="jua rise" style="--i:4; font-size:34px; color:#D98E04">보조·확장 연결</p>
+<div class="card sunc rise" style="--i:5; flex-direction:row; align-items:center; gap:22px; padding:22px 28px"><div class="sdg" style="background:#56C02B; width:80px; height:80px"><b style="font-size:36px">15</b><i>15.8</i></div><p class="txt"><b>침입외래종</b> · 교란종 3종 발견·기록, 구청에 제보</p></div>
+<div class="card sunc rise" style="--i:6; flex-direction:row; align-items:center; gap:22px; padding:22px 28px"><div class="sdg" style="background:#BF8B2E; width:80px; height:80px"><b style="font-size:36px">12</b><i>12.5</i></div><p class="txt"><b>재사용</b> · 가지치기 부산물로 허브 스와그</p></div>
+<div class="card sunc rise" style="--i:7; flex-direction:row; align-items:center; gap:22px; padding:22px 28px"><div class="sdg" style="background:#DDA63A; width:80px; height:80px"><b style="font-size:36px">2</b><i>2.5</i></div><p class="txt"><b>종자은행</b> · 지역 수목 종자 3종 시드볼트 기탁 예정</p></div>
+<div class="card sunc rise" style="--i:8; flex-direction:row; align-items:center; gap:22px; padding:22px 28px"><div class="sdg" style="background:#3F7E44; width:80px; height:80px"><b style="font-size:36px">13</b><i>13.1</i></div><p class="txt"><b>회복력</b> · 개화가 이어지는 자생식물 식재(관점 제시)</p></div>
+</div>
+</div>
+<p class="src">출처: UN 지속가능발전목표(SDGs) 세부목표 13.1·13.3·15.5·15.8·4.7·12.5·2.5 · 15.8과 2.5의 원문 목표 시점은 2020년 · 색상은 각 목표 구분용</p>
+
+</section>
+
+<section id="close" class="grass">
+<div class="steps"><span class="done">1 문제 인식</span><i></i><span class="done">2 실천</span><i></i><span class="on">STEP 3 · 문제 해결</span></div>
+<span class="pill">앞으로도 계속된다</span>
+<h2>끝이 아니라, 다음 봄에 같은 자리에서 다시</h2>
+<div class="row" style="gap:24px; align-items:stretch">
+<div class="card dk grow rise" style="--i:0"><p class="tag">2027 봄</p><p class="txt">밀도 부족 구역(가장자리·담장·틈새)에 자생식물 추가 식재, 식재 전후 재진단</p></div>
+<div class="card dk grow rise" style="--i:1"><p class="tag">12월</p><p class="txt">학생이 모은 지역 수목 종자 3종 시드볼트 기탁</p></div>
+<div class="card dk grow rise" style="--i:2"><p class="tag">남은 실험</p><p class="txt">직접 만든 센서로 밀폐 용기 광합성 실험, 수업과 연계</p></div>
+<div class="card dk grow rise" style="--i:3"><p class="tag">다른 학교로</p><p class="txt">웹앱 주소와 QR만 있으면 같은 방법으로 교정 진단</p></div>
+</div>
+<div style="flex:1"></div>
+<p class="quote pop" style="--i:4; color:#fff; position:relative; z-index:1">각자의 관찰이 모여,<br><span style="color:#FFEB3B">학교의 변화를 만들다.</span></p>
+<p class="jua" style="font-size:34px; color:#1D3B2A; position:relative; z-index:1">에코쌤즈 · 따로 기록하고, 함께 바꾸다</p>
+<div class="hills"></div>
+
+</section>
+</div>
+<div id="bar"><button id="pv">◀ 이전</button><span id="ct"></span><button id="nx">다음 ▶</button><button id="fs">전체 화면</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],st=document.getElementById('stage');let i=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='scale('+k+') translate(-50%,-50%)';st.style.transform='translate('+(-960*k)+'px,'+(-540*k)+'px) scale('+k+')'}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){if(!v.src)v.src=v.dataset.src;v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});
+ S[i].querySelectorAll('.rise,.fade,.pop').forEach(e=>{e.style.animation='none';e.offsetHeight;e.style.animation=''});
+ document.getElementById('ct').textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key))show(i-1);else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);else if(e.key==='f')document.documentElement.requestFullscreen()});
+st.addEventListener('click',e=>{if(e.clientX>innerWidth/3)show(i+1);else show(i-1)});
+let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(i+(d<0?1:-1))});
+document.getElementById('pv').onclick=()=>show(i-1);document.getElementById('nx').onclick=()=>show(i+1);document.getElementById('fs').onclick=()=>document.documentElement.requestFullscreen();
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
