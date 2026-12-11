@@ -495,6 +495,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .inat-n b{font-size:15px}.inat-n small{font-size:10.5px;color:#5F7A68}
 .inat-row.ok .inat-n.near b{color:#1E7F4A}.inat-row.no .inat-n b{color:#C0304E}
 .inat-note{margin-top:6px;font-size:11px;color:#5F7A68;line-height:1.45}
+.ia-list{display:grid;gap:6px;margin-top:10px;max-height:58vh;overflow-y:auto;padding-right:2px}
+.ia-row{display:flex;align-items:flex-start;gap:9px;padding:8px;border-radius:12px;background:#F6FAF2;border:1.5px solid #DDEBD3}
+.ia-row.clash,.ia-row.none,.ia-row.coarse,.ia-row.err{background:#FFF6F7;border-color:#F2B8C3}.ia-row.fix{border-color:#9BCB5B}
+.ia-row input{margin-top:14px;width:18px;height:18px;flex:none;accent-color:#2FA463}.ia-sp{width:18px;flex:none}
+.ia-ph{width:48px;height:48px;border-radius:9px;overflow:hidden;flex:none;background:#DDEBD3}.ia-ph img{width:100%;height:100%;object-fit:cover}
+.ia-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.ia-now{font-size:13.5px}.ia-now i,.ia-to i{color:#5F7A68;font-size:12.5px}
+.ia-to{font-size:13.5px;color:#1E7F4A}
+.ia-why{font-size:12px;color:#9E2340;line-height:1.45}
+.ia-meta{font-size:11.5px;color:#5F7A68}.ia-meta a{color:#2B9BD6;text-decoration:underline}
+.ia-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-weight:700;background:#EAF4E4;color:#1E7F4A}
+.ia-tag.clash,.ia-tag.none,.ia-tag.err,.ia-tag.coarse{background:#FDECEF;color:#9E2340}.ia-tag.ok{background:#eee;color:#5F7A68}
+
 
 /* ---- 휴대폰에서 화면이 커져 버리지 않게 ---- */
 /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 그대로 둔다 → 모든 입력칸 16px */

@@ -918,7 +918,157 @@ function SharePage() {
     </main></div>`;
 }
 
-function DiagView({ me, records, airs, rxs, onSaveRx, onDelRx, onOpen, say, readOnly }) {
+/* ---------- iNaturalist 일괄 이름 검증 ----------
+   저장된 모든 식물 기록의 학명·국명을 iNaturalist 분류 기준(현재 인정 학명·한국어 이름)과 대조하고,
+   고칠 목록을 보여 준 뒤 선생님이 고른 것만 고친다. 사진 속 식물이 맞는지는 판단하지 않는다(사진 확인은 사람). */
+const RANKS = ["var.", "subsp.", "ssp.", "f.", "forma", "cv."];
+function cleanSci(s) {
+  const t = String(s || "").replace(/[“”"']/g, "").replace(/\s+/g, " ").trim().split(" ");
+  const out = [];
+  for (let i = 0; i < t.length; i++) {
+    const w = t[i];
+    if (!out.length) { if (/^[A-Z][a-z-]+$/.test(w)) out.push(w); else if (out.length === 0 && /^[A-Z]/.test(w)) break; continue; }
+    if (w === "×" || w === "x") { out.push("×"); continue; }
+    if (RANKS.includes(w) && t[i + 1] && /^[a-z-]+$/.test(t[i + 1])) { out.push(w === "ssp." ? "subsp." : w === "forma" ? "f." : w, t[i + 1]); i++; continue; }
+    if (/^[a-z-]+$/.test(w) && (out.length === 1 || out[out.length - 1] === "×")) { out.push(w); continue; }
+    break; // 저자명(대문자·괄호·&)부터는 버린다
+  }
+  return out.length >= 2 ? out.join(" ") : "";
+}
+const koBase = (s) => String(s || "").replace(/\(.*?\)/g, "").replace(/\s+/g, "").trim();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function inatGet(path) {
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 12000);
+  try { const r = await fetch(`${INAT}${path}`, { signal: ctrl.signal }); if (r.status === 429) { await wait(5000); throw new Error("429"); } if (!r.ok) throw new Error("iNaturalist " + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+/** 이름 하나 → iNaturalist 분류군 (학명으로, 안 되면 국명으로) */
+async function inatResolve(sci, ko) {
+  const pick = (res, q, byKo) => {
+    const plants = (res || []).filter((x) => x.iconic_taxon_name === "Plantae" && x.is_active !== false);
+    const lq = q.toLowerCase();
+    return plants.find((x) => String(x.matched_term || "").toLowerCase() === lq || String(x.name).toLowerCase() === lq)
+      || (byKo ? plants.find((x) => koBase(x.preferred_common_name) === koBase(q)) : null);
+  };
+  if (sci) { const j = await inatGet(`/taxa/autocomplete?q=${encodeURIComponent(sci)}&locale=ko&per_page=10`); const x = pick(j.results, sci, false); if (x) return { x, by: "sci" }; }
+  if (koBase(ko)) { const q = String(ko).replace(/\(.*?\)/g, "").trim(); const j = await inatGet(`/taxa/autocomplete?q=${encodeURIComponent(q)}&locale=ko&per_page=10`); const x = pick(j.results, q, true); if (x) return { x, by: "ko" }; }
+  return null;
+}
+function InatAudit({ me, records, onApply, onOpen, onClose }) {
+  const recs = useMemo(() => records.filter((r) => !r.sample && (r.scientificName || r.koreanName)), [records]);
+  const groups = useMemo(() => {
+    const m = new Map();
+    recs.forEach((r) => { const s = cleanSci(r.scientificName), k = s ? "s:" + s.toLowerCase() : "k:" + koBase(r.koreanName);
+      if (!m.has(k)) m.set(k, { key: k, sci: s, ko: r.koreanName, recs: [] }); m.get(k).recs.push(r); });
+    return [...m.values()];
+  }, [recs]);
+  const [st, setSt] = useState({ phase: "idle", done: 0, err: "" });
+  const [res, setRes] = useState({}); // key → { x, by, kr } | { none:true } | { err:true }
+  const [sel, setSel] = useState({}); // recId → true
+  const [view, setView] = useState("fix");
+  const stop = useRef(false);
+  useEffect(() => () => { stop.current = true; }, []);
+  const run = async () => {
+    stop.current = false; setSt({ phase: "run", done: 0, err: "" });
+    const out = {};
+    for (let i = 0; i < groups.length && !stop.current; i++) {
+      const g = groups[i];
+      for (let tries = 0; tries < 2; tries++) {
+        try { const r = await inatResolve(g.sci, g.ko); out[g.key] = r || { none: true }; break; }
+        catch (e) { out[g.key] = { err: true }; await wait(1500); }
+      }
+      setSt((s) => ({ ...s, done: i + 1 })); setRes({ ...out });
+      await wait(1100); // iNaturalist 권장: 분당 60회 이하
+    }
+    // 한국 연구등급 관찰 수 (30종씩 묶어서)
+    const ids = [...new Set(Object.values(out).filter((v) => v.x).map((v) => v.x.id))];
+    const kr = {};
+    for (let i = 0; i < ids.length && !stop.current; i += 30) {
+      try { const j = await inatGet(`/observations/species_counts?taxon_id=${ids.slice(i, i + 30).join(",")}&${KR_BOX}&quality_grade=research&per_page=200`);
+        (j.results || []).forEach((y) => { const tx = y.taxon || {}; const anc = [tx.id, ...(tx.ancestor_ids || [])]; ids.slice(i, i + 30).forEach((id) => { if (anc.includes(id)) kr[id] = (kr[id] || 0) + (y.count || 0); }); }); }
+      catch (e) {}
+      await wait(1100);
+    }
+    Object.values(out).forEach((v) => { if (v.x) v.kr = kr[v.x.id] || 0; });
+    setRes({ ...out });
+    // 기본 선택: 학명·국명을 iNaturalist 기준으로 바꾸는 것 (충돌로 사진 확인이 필요한 것은 빼고)
+    const own = new Map(); Object.values(out).forEach((v) => { if (v.x && v.x.preferred_common_name) own.set(koBase(v.x.preferred_common_name), v.x.name); });
+    const s0 = {};
+    groups.forEach((g) => (g.recs || []).forEach((r) => { const p = propose(r, out[g.key], own); if (p && p.kind === "fix") s0[r.id] = true; }));
+    setSel(s0); setSt((s) => ({ ...s, phase: stop.current ? "stopped" : "done" }));
+  };
+  // 다른 종의 국명으로 쓰이는지 (예: 화살나무 학명인데 국명이 '남천')
+  const koOwner = useMemo(() => {
+    const m = new Map();
+    groups.forEach((g) => { const v = res[g.key]; if (v && v.x && v.x.preferred_common_name) m.set(koBase(v.x.preferred_common_name), v.x.name); });
+    return m;
+  }, [groups, res]);
+  function propose(r, v, owners = koOwner) {
+    if (!v) return null;
+    if (v.err) return { kind: "err" };
+    if (v.none) return { kind: "none" };
+    const x = v.x, inKo = x.preferred_common_name || "", curSci = String(r.scientificName || "").trim(), curKo = String(r.koreanName || "").trim();
+    if (!["species", "subspecies", "variety", "form", "hybrid", "infrahybrid"].includes(x.rank)) return { kind: "coarse", x, kr: v.kr };
+    const sciChange = curSci !== x.name, koChange = !!inKo && koBase(curKo) !== koBase(inKo);
+    const owner = koBase(curKo) ? owners.get(koBase(curKo)) : null;
+    if (v.by === "sci" && koChange && curKo && owner && owner !== x.name) return { kind: "clash", sci: x.name, ko: inKo, other: owner, x, kr: v.kr };
+    if (!sciChange && !koChange) return { kind: "ok", x, kr: v.kr };
+    return { kind: "fix", sci: x.name, ko: koChange ? inKo : curKo, sciChange, koChange, synonym: v.by === "sci" && cleanSci(curSci).toLowerCase() !== x.name.toLowerCase(), byKo: v.by === "ko", x, kr: v.kr };
+  }
+  const rows = useMemo(() => groups.flatMap((g) => g.recs.map((r) => ({ r, g, p: propose(r, res[g.key]) }))), [groups, res, koOwner]);
+  const by = (k) => rows.filter((y) => y.p && (k === "fix" ? y.p.kind === "fix" : k === "check" ? ["clash", "none", "err", "coarse"].includes(y.p.kind) : y.p.kind === "ok"));
+  const shown = by(view);
+  const nSel = rows.filter((y) => sel[y.r.id] && y.p && (y.p.kind === "fix" || y.p.kind === "clash")).length;
+  const apply = async () => {
+    const list = rows.filter((y) => sel[y.r.id] && y.p && (y.p.kind === "fix" || y.p.kind === "clash")).map(({ r, p }) => ({ ...r,
+      scientificName: p.sci, koreanName: p.ko,
+      inatTaxon: { id: p.x.id, name: p.x.name, ko: p.x.preferred_common_name || "", rank: p.x.rank, kr: p.kr ?? null, at: Date.now() },
+      nameHistory: [...(r.nameHistory || []), { at: Date.now(), by: me, src: "iNaturalist", from: { ko: r.koreanName || "", sci: r.scientificName || "" }, to: { ko: p.ko, sci: p.sci } }] }));
+    if (!list.length) return;
+    await onApply(list);
+    setSel({});
+  };
+  const pct = groups.length ? Math.round((st.done / groups.length) * 100) : 0;
+  const line = (y) => {
+    const { r, p } = y, x = p && p.x;
+    const tag = !p ? null : p.kind === "fix" ? (p.byKo ? (cleanSci(r.scientificName) ? "국명으로 찾음" : "학명 채움") : p.synonym ? "인정 학명으로" : p.sciChange && p.koChange ? "학명·국명" : p.sciChange ? "학명 표기" : "국명")
+      : p.kind === "clash" ? "사진 확인 필요" : p.kind === "coarse" ? "종까지 못 찾음" : p.kind === "none" ? "iNaturalist에 없음" : p.kind === "err" ? "조회 실패" : "맞음";
+    const can = p && (p.kind === "fix" || p.kind === "clash");
+    return html`<div key=${r.id} class=${"ia-row " + (p ? p.kind : "")}>
+      ${can ? html`<input type="checkbox" checked=${!!sel[r.id]} onChange=${(e) => setSel((s) => ({ ...s, [r.id]: e.target.checked }))} aria-label=${`${r.koreanName} 고치기 선택`} />` : html`<span class="ia-sp"></span>`}
+      <button type="button" class="ia-ph" onClick=${() => onOpen(r.id)} aria-label=${`${r.koreanName || "기록"} 열기`}>${r.photo ? html`<img src=${r.photo} alt="" loading="lazy" />` : null}</button>
+      <div class="ia-t">
+        <div class="ia-now"><b>${r.koreanName || "이름 없음"}</b> <i>${r.scientificName || "학명 없음"}</i></div>
+        ${p && (p.kind === "fix" || p.kind === "clash") ? html`<div class="ia-to">→ <b>${p.ko}</b> <i>${p.sci}</i></div>` : null}
+        ${p && p.kind === "clash" ? html`<small class="ia-why">국명 '${r.koreanName}'은 iNaturalist에서 다른 종(${p.other})의 이름이에요. 사진을 열어 어느 쪽이 맞는지 확인하세요. 체크하면 학명 기준으로 국명을 바꿔요.</small>` : null}
+        ${p && p.kind === "coarse" ? html`<small class="ia-why">iNaturalist에서 종이 아니라 '${x.name}'(${x.rank === "genus" ? "속" : x.rank}) 수준으로만 찾았어요. 원예 품종일 수 있어요. 기록을 열어 정확한 종을 정해 주세요.</small>` : null}
+        ${p && p.kind === "none" ? html`<small class="ia-why">iNaturalist에서 이 학명·국명을 찾지 못했어요. 원예 교잡종이거나 오타일 수 있어요. 기록을 열어 고쳐 주세요.</small>` : null}
+        <small class="ia-meta">${tag ? html`<span class=${"ia-tag " + (p ? p.kind : "")}>${tag}</span>` : null}${x ? html` 한국 관찰 <b class="mono">${p.kr ?? "-"}</b>건${p.kr === 0 ? "(원예·작물이면 그럴 수 있어요)" : ""} · <a href=${`https://www.inaturalist.org/taxa/${x.id}`} target="_blank" rel="noopener">iNaturalist</a>` : null} · ${r.researcher || ""}</small>
+      </div></div>`;
+  };
+  return html`<div class="modal-bg" onClick=${onClose}>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="iNaturalist 이름 검증" onClick=${(e) => e.stopPropagation()}>
+      <div class="flex items-center gap-2 mb-2"><${Icon} name="BadgeCheck" size=${19} className="text-photon" />
+        <h2 class="font-display text-[20px] text-snow">iNaturalist 이름 검증</h2>
+        <button type="button" class="icon-btn ml-auto" onClick=${onClose} aria-label="닫기"><${Icon} name="X" size=${18} /></button></div>
+      <p class="text-[13px] text-mist leading-relaxed">기록 ${recs.length}건(${groups.length}가지 이름)의 학명·국명을 iNaturalist 분류 기준(현재 인정 학명, 한국어 이름)과 대조해요. 사진 속 식물이 맞는지는 판단하지 않으니, '사진 확인 필요'는 기록을 열어 직접 봐 주세요.</p>
+      ${st.phase === "idle" ? html`<button type="button" class="btn-primary w-full mt-3" onClick=${run}><${Icon} name="ScanSearch" size=${18} />검증 시작 (약 ${Math.ceil(groups.length * 1.3 / 60)}분)</button>` : null}
+      ${st.phase === "run" ? html`<div class="mt-3"><div class="bar"><i style=${{ width: pct + "%" }}></i></div>
+        <div class="flex items-center gap-2 mt-1 text-[12.5px] text-mist"><span>${st.done} / ${groups.length} 조회 중… (iNaturalist 요청 한도 때문에 천천히 해요)</span>
+        <button type="button" class="mini-btn ml-auto" onClick=${() => { stop.current = true; }}>멈추기</button></div></div>` : null}
+      ${st.phase !== "idle" ? html`<div class="seg3 mt-3">
+        ${[["fix", "고칠 것"], ["check", "확인 필요"], ["ok", "맞음"]].map(([k, l]) => html`<button key=${k} type="button" class=${"seg3-b" + (view === k ? " on" : "")} onClick=${() => setView(k)}>${l} ${by(k).length}</button>`)}</div>
+        <div class="ia-list">${shown.length ? shown.map((y) => line(y)) : html`<p class="text-[13px] text-mist text-center py-6">${st.phase === "run" ? "조회하는 대로 여기에 나와요" : "없어요"}</p>`}</div>
+        ${st.phase !== "run" ? html`<div class="flex items-center gap-2 mt-3 flex-wrap">
+          <button type="button" class="mini-btn" onClick=${() => { const s = { ...sel }; shown.forEach((y) => { if (y.p && (y.p.kind === "fix" || y.p.kind === "clash")) s[y.r.id] = true; }); setSel(s); }}>이 목록 모두 선택</button>
+          <button type="button" class="mini-btn" onClick=${() => setSel({})}>선택 해제</button>
+          <button type="button" class="btn-primary ml-auto" disabled=${!nSel} onClick=${apply}><${Icon} name="Check" size=${17} />선택한 ${nSel}건 고치기</button></div>
+          <p class="text-[11.5px] text-mist mt-2">고친 기록에는 바꾸기 전 이름과 고친 사람·날짜가 함께 남아요.</p>` : null}` : null}
+    </div></div>`;
+}
+
+function DiagView({ me, records, airs, rxs, onSaveRx, onDelRx, onOpen, say, readOnly, onUpdateMany }) {
+  const [audit, setAudit] = useState(false);
   const [doneF, setDoneF] = useState(null), [sf, setSf] = useState(null);
   const saveDone = async (g) => { await onSaveRx({ ...g, status: "done", plantedAt: doneF.date || Date.now(), photo: doneF.photo || g.photo || null, doneNote: (doneF.note || "").trim() }); setDoneF(null); say("실행 기록을 남겼어요"); };
   const pickDonePhoto = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { setDoneF((d) => ({ ...d, busy: true })); const u = await resizeImage(f, 1280, 0.85); setDoneF((d) => ({ ...d, photo: u, busy: false })); } catch (er) { setDoneF((d) => ({ ...d, busy: false })); say("사진을 읽지 못했어요"); } };
@@ -1051,6 +1201,11 @@ function DiagView({ me, records, airs, rxs, onSaveRx, onDelRx, onOpen, say, read
         <div class="dg-bar"><i style=${{ width: (z.n ? (z.n - z.wild) / Math.max(...zones.map((x) => x.n), 1) * 100 : 0) + "%", background: EM.ORIGIN_INFO.planted.color }}></i><i style=${{ width: (z.wild / Math.max(...zones.map((x) => x.n), 1) * 100) + "%", background: EM.ORIGIN_INFO.wild.color }}></i></div>
         ${z.why ? html`<small class="text-[12px]" style=${{ color: "#B8651A" }}>${z.why}</small>` : null}</div>`)}</div>
       <div class="dg-exp mt-3"><b>AI 동정 사람 확인</b><span>확인 <b class="mono">${vAll.length}</b>건</span>${vAll.length ? html`<span>정확도 <b class="mono" style=${{ color: "#1F7A3E" }}>${Math.round((vOk / vAll.length) * 100)}%</b></span>` : html`<small>기록 상세에서 '맞아요/틀렸어요'를 눌러 확인해요 (20건 이상 권장)</small>`}</div>
+      ${!readOnly && onUpdateMany ? html`<div class="dg-exp mt-2"><b>iNaturalist 이름 검증</b>
+        <span>검증됨 <b class="mono">${allReal.filter((r) => r.inatTaxon).length}</b>/${allReal.length}건</span>
+        <button type="button" class="mini-btn ml-auto" onClick=${() => setAudit(true)}><${Icon} name="BadgeCheck" size=${13} />전체 기록 검증하기</button></div>` : null}
+      ${audit ? html`<${InatAudit} me=${me} records=${records} onOpen=${(id) => { setAudit(false); onOpen(id); }} onClose=${() => setAudit(false)}
+        onApply=${async (list) => { await onUpdateMany(list); }} />` : null}
       ${noZone ? html`<p class="text-[12px] text-mist mt-2">구역을 안 고른 기록 ${noZone}건은 빠져 있어요. 기록 상세의 '고치기'에서 구역을 정하면 진단이 더 정확해져요.</p>` : null}
       <p class="text-[12px] text-mist mt-2">광합성 잠재력은 '맑은 날 한낮' 같은 조건으로 계산한 비교용 추정값이에요. 지도 탭 → 같이 → <b>격자 분석</b>에서 15m 칸별로 빈 구역을 볼 수 있어요. 기록이 적은 곳은 '비어 있음'일 수도 '조사 안 됨'일 수도 있어요.</p>`}
     </section>
@@ -3354,6 +3509,11 @@ function App() {
     await putLocal(rec); setTimeout(syncNow, 200);
     setRecords((rs) => rs.map((r) => (r.id === rec.id ? rec : r)).sort((a, b) => upKey(b) - upKey(a))); say(msg || "고쳤어요");
   };
+  const updateMany = async (list) => {
+    for (const r of list) await putLocal(r); setTimeout(syncNow, 200);
+    const mm = new Map(list.map((r) => [r.id, r]));
+    setRecords((rs) => rs.map((r) => mm.get(r.id) || r).sort((a, b) => upKey(b) - upKey(a))); say(`iNaturalist 기준으로 ${list.length}건을 고쳤어요`);
+  };
   const deleteRecord = async (id) => { await db.del(id); delCloud(id, "plant"); setTimeout(syncNow, 200); setRecords((rs) => rs.filter((r) => r.id !== id)); setOpenId(null); say("기록을 지웠어요"); };
   const clearSamples = async () => { for (const r of records.filter((x) => x.sample)) await db.del(r.id); setRecords((rs) => rs.filter((r) => !r.sample)); say("예시를 지웠어요"); };
   const importJSON = (file) => {
@@ -3410,7 +3570,7 @@ function App() {
         : tab === "team" ? html`<${TeamView} records=${records} meetings=${meetings} sub=${teamSub} setSub=${setTeamSub} onAdd=${addRecord} onOpen=${setOpenId}
             onAddMeeting=${() => setMeetEdit({ isNew: true })} onOpenMeeting=${(m) => setMeetEdit(m)} onExportMinutes=${exportMinutes} />`
         : tab === "air" ? html`<${AirView} me=${me} airs=${airs} onDelete=${deleteAir} onSaveCfg=${saveAirCfg} onStart=${startAirSess} onStop=${stopAirSess} onDelSess=${delAirSess} onRenameSess=${renameAirSess} say=${say} />`
-        : tab === "rx" ? html`<${DiagView} me=${me} records=${records} airs=${airs} rxs=${rxs} onSaveRx=${putRx} onDelRx=${delRx} onOpen=${setOpenId} say=${say} />`
+        : tab === "rx" ? html`<${DiagView} me=${me} records=${records} airs=${airs} rxs=${rxs} onSaveRx=${putRx} onDelRx=${delRx} onOpen=${setOpenId} say=${say} onUpdateMany=${updateMany} />`
         : tab === "activity" ? html`<${ActivityView} me=${me} acts=${acts} onAdd=${() => setActEdit({ isNew: true })} onOpen=${(a) => setActEdit(a)} />`
         : tab === "map" ? html`<${MapView} records=${records} gps=${gps} follow=${follow} setFollow=${setFollow} onMapPick=${onMapPick} onOpen=${setOpenId} openId=${openId} />`
         : html`<${ArchiveView} records=${records} acts=${acts} meetings=${meetings} onOpen=${setOpenId} onOpenAct=${(a) => setActEdit(a)} onOpenMeeting=${(m) => setMeetEdit(m)} onClearSamples=${clearSamples} onImport=${importJSON} sync=${sync} onSync=${syncNow} />`}
