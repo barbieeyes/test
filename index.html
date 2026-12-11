@@ -630,7 +630,7 @@ footer{overflow-wrap:anywhere;word-break:keep-all}
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>window.__BUILD__ = "20261211232825";</script>
+<script>window.__BUILD__ = "20261212000545";</script>
 <script>
 /* ===== 광합성 추정 모델 (투명하게 공개하는 계산식) =====
  * 1) 광합성유효광량자속밀도 PPFD(µmol/m²/s) ≈ 전천일사량 SW(W/m²) × 0.45(PAR 비율) × 4.57(µmol/J)
@@ -2119,6 +2119,57 @@ async function inatResolve(sci, ko) {
   if (koBase(ko)) { const q = String(ko).replace(/\(.*?\)/g, "").trim(); const j = await inatGet(`/taxa/autocomplete?q=${encodeURIComponent(q)}&locale=ko&per_page=10`); const x = pick(j.results, q, true); if (x) return { x, by: "ko" }; }
   return null;
 }
+const LS_INAT = "eco_inat_audit_v1";
+/* 검증 진행 상황은 화면 밖(모듈)에 둔다: 창을 닫거나 기록을 열어도 계속 돌고, 결과는 이 기기에 14일 동안 남는다 */
+const AUDIT = (() => { const c = store.get(LS_INAT, null); const fresh = c && Date.now() - (c.at || 0) < 14 * 864e5;
+  return { res: fresh ? c.res || {} : {}, phase: "idle", stop: false, subs: new Set() }; })();
+const auditEmit = () => AUDIT.subs.forEach((f) => { try { f(); } catch (e) {} });
+const auditSave = () => store.set(LS_INAT, { at: Date.now(), res: AUDIT.res });
+const slimX = (x) => ({ id: x.id, name: x.name, rank: x.rank, preferred_common_name: x.preferred_common_name || "" });
+async function auditRun(groups) {
+  if (AUDIT.phase === "run") return;
+  AUDIT.phase = "run"; AUDIT.stop = false; auditEmit();
+  try {
+    const todo = groups.filter((g) => !AUDIT.res[g.key] || AUDIT.res[g.key].err);
+    let n = 0;
+    for (const g of todo) {
+      if (AUDIT.stop) break;
+      let v = { err: true };
+      for (let tries = 0; tries < 2; tries++) {
+        try { const r = await inatResolve(g.sci, g.ko); v = r ? { x: slimX(r.x), by: r.by } : { none: true }; break; }
+        catch (e) { await wait(2000); }
+      }
+      AUDIT.res[g.key] = v; n++;
+      if (n % 3 === 0 || n === todo.length) { auditSave(); auditEmit(); }
+      await wait(1100); // iNaturalist 권장: 분당 60회 이하
+    }
+    // 한국 연구등급 관찰 수 (30종씩 묶어서)
+    const need = Object.values(AUDIT.res).filter((v) => v.x && v.kr == null);
+    const ids = [...new Set(need.map((v) => v.x.id))];
+    for (let i = 0; i < ids.length && !AUDIT.stop; i += 30) {
+      const part = ids.slice(i, i + 30), kr = {};
+      try {
+        const j = await inatGet(`/observations/species_counts?taxon_id=${part.join(",")}&${KR_BOX}&quality_grade=research&per_page=500`);
+        (j.results || []).forEach((y) => { const tx = y.taxon || {}; const anc = [tx.id, ...(tx.ancestor_ids || [])]; part.forEach((id) => { if (anc.includes(id)) kr[id] = (kr[id] || 0) + (y.count || 0); }); });
+        need.forEach((v) => { if (part.includes(v.x.id)) v.kr = kr[v.x.id] || 0; });
+      } catch (e) {}
+      auditSave(); auditEmit();
+      await wait(1100);
+    }
+  } finally { AUDIT.phase = AUDIT.stop ? "stopped" : "done"; auditSave(); auditEmit(); }
+}
+class AuditGuard extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err) { try { console.error("iNaturalist 검증 오류", err); } catch (e) {} }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return html`<div class="modal-bg"><div class="modal max-w-md"><b>검증 화면에 문제가 생겼어요</b>
+      <p class="text-[13px] text-mist mt-2">오류: ${String((this.state.err && this.state.err.message) || this.state.err).slice(0, 200)}</p>
+      <p class="text-[12px] text-mist mt-1">이 문장을 캡처해서 알려 주세요. 앱의 다른 기능은 그대로예요.</p>
+      <button type="button" class="btn-primary w-full mt-3" onClick=${this.props.onClose}>닫기</button></div></div>`;
+  }
+}
 function InatAudit({ me, records, onApply, onOpen, onClose }) {
   const recs = useMemo(() => records.filter((r) => !r.sample && (r.scientificName || r.koreanName)), [records]);
   const groups = useMemo(() => {
@@ -2127,41 +2178,23 @@ function InatAudit({ me, records, onApply, onOpen, onClose }) {
       if (!m.has(k)) m.set(k, { key: k, sci: s, ko: r.koreanName, recs: [] }); m.get(k).recs.push(r); });
     return [...m.values()];
   }, [recs]);
-  const [st, setSt] = useState({ phase: "idle", done: 0, err: "" });
-  const [res, setRes] = useState({}); // key → { x, by, kr } | { none:true } | { err:true }
-  const [sel, setSel] = useState({}); // recId → true
+  const [, setTick] = useState(0);
+  useEffect(() => { const f = () => setTick((t) => t + 1); AUDIT.subs.add(f); return () => { AUDIT.subs.delete(f); }; }, []);
+  const res = AUDIT.res;
+  const nDone = groups.filter((g) => res[g.key] && !res[g.key].err).length;
+  const ready = groups.length > 0 && nDone === groups.length && AUDIT.phase !== "run";
+  const st = { phase: AUDIT.phase === "run" ? "run" : nDone ? "done" : "idle", done: nDone };
+  const [sel, setSel] = useState(null); // recId → true (null = 아직 기본 선택 전)
   const [view, setView] = useState("fix");
-  const stop = useRef(false);
-  useEffect(() => () => { stop.current = true; }, []);
-  const run = async () => {
-    stop.current = false; setSt({ phase: "run", done: 0, err: "" });
-    const out = {};
-    for (let i = 0; i < groups.length && !stop.current; i++) {
-      const g = groups[i];
-      for (let tries = 0; tries < 2; tries++) {
-        try { const r = await inatResolve(g.sci, g.ko); out[g.key] = r || { none: true }; break; }
-        catch (e) { out[g.key] = { err: true }; await wait(1500); }
-      }
-      setSt((s) => ({ ...s, done: i + 1 })); setRes({ ...out });
-      await wait(1100); // iNaturalist 권장: 분당 60회 이하
-    }
-    // 한국 연구등급 관찰 수 (30종씩 묶어서)
-    const ids = [...new Set(Object.values(out).filter((v) => v.x).map((v) => v.x.id))];
-    const kr = {};
-    for (let i = 0; i < ids.length && !stop.current; i += 30) {
-      try { const j = await inatGet(`/observations/species_counts?taxon_id=${ids.slice(i, i + 30).join(",")}&${KR_BOX}&quality_grade=research&per_page=200`);
-        (j.results || []).forEach((y) => { const tx = y.taxon || {}; const anc = [tx.id, ...(tx.ancestor_ids || [])]; ids.slice(i, i + 30).forEach((id) => { if (anc.includes(id)) kr[id] = (kr[id] || 0) + (y.count || 0); }); }); }
-      catch (e) {}
-      await wait(1100);
-    }
-    Object.values(out).forEach((v) => { if (v.x) v.kr = kr[v.x.id] || 0; });
-    setRes({ ...out });
-    // 기본 선택: 학명·국명을 iNaturalist 기준으로 바꾸는 것 (충돌로 사진 확인이 필요한 것은 빼고)
-    const own = new Map(); Object.values(out).forEach((v) => { if (v.x && v.x.preferred_common_name) own.set(koBase(v.x.preferred_common_name), v.x.name); });
+  const [more, setMore] = useState(40);
+  const run = () => { auditRun(groups); };
+  // 다 끝나면 기본 선택: 학명·국명을 iNaturalist 기준으로 바꾸는 것 (사진 확인이 필요한 것은 빼고)
+  useEffect(() => {
+    if (!ready || sel) return;
     const s0 = {};
-    groups.forEach((g) => (g.recs || []).forEach((r) => { const p = propose(r, out[g.key], own); if (p && p.kind === "fix") s0[r.id] = true; }));
-    setSel(s0); setSt((s) => ({ ...s, phase: stop.current ? "stopped" : "done" }));
-  };
+    groups.forEach((g) => g.recs.forEach((r) => { const p = propose(r, res[g.key]); if (p && p.kind === "fix") s0[r.id] = true; }));
+    setSel(s0);
+  }, [ready]);
   // 다른 종의 국명으로 쓰이는지 (예: 화살나무 학명인데 국명이 '남천')
   const koOwner = useMemo(() => {
     const m = new Map();
@@ -2183,9 +2216,10 @@ function InatAudit({ me, records, onApply, onOpen, onClose }) {
   const rows = useMemo(() => groups.flatMap((g) => g.recs.map((r) => ({ r, g, p: propose(r, res[g.key]) }))), [groups, res, koOwner]);
   const by = (k) => rows.filter((y) => y.p && (k === "fix" ? y.p.kind === "fix" : k === "check" ? ["clash", "none", "err", "coarse"].includes(y.p.kind) : y.p.kind === "ok"));
   const shown = by(view);
-  const nSel = rows.filter((y) => sel[y.r.id] && y.p && (y.p.kind === "fix" || y.p.kind === "clash")).length;
+  const sl = sel || {};
+  const nSel = rows.filter((y) => sl[y.r.id] && y.p && (y.p.kind === "fix" || y.p.kind === "clash")).length;
   const apply = async () => {
-    const list = rows.filter((y) => sel[y.r.id] && y.p && (y.p.kind === "fix" || y.p.kind === "clash")).map(({ r, p }) => ({ ...r,
+    const list = rows.filter((y) => sl[y.r.id] && y.p && (y.p.kind === "fix" || y.p.kind === "clash")).map(({ r, p }) => ({ ...r,
       scientificName: p.sci, koreanName: p.ko,
       inatTaxon: { id: p.x.id, name: p.x.name, ko: p.x.preferred_common_name || "", rank: p.x.rank, kr: p.kr ?? null, at: Date.now() },
       nameHistory: [...(r.nameHistory || []), { at: Date.now(), by: me, src: "iNaturalist", from: { ko: r.koreanName || "", sci: r.scientificName || "" }, to: { ko: p.ko, sci: p.sci } }] }));
@@ -2194,13 +2228,14 @@ function InatAudit({ me, records, onApply, onOpen, onClose }) {
     setSel({});
   };
   const pct = groups.length ? Math.round((st.done / groups.length) * 100) : 0;
+  const shownCut = shown.slice(0, more);
   const line = (y) => {
     const { r, p } = y, x = p && p.x;
     const tag = !p ? null : p.kind === "fix" ? (p.byKo ? (cleanSci(r.scientificName) ? "국명으로 찾음" : "학명 채움") : p.synonym ? "인정 학명으로" : p.sciChange && p.koChange ? "학명·국명" : p.sciChange ? "학명 표기" : "국명")
       : p.kind === "clash" ? "사진 확인 필요" : p.kind === "coarse" ? "종까지 못 찾음" : p.kind === "none" ? "iNaturalist에 없음" : p.kind === "err" ? "조회 실패" : "맞음";
     const can = p && (p.kind === "fix" || p.kind === "clash");
     return html`<div key=${r.id} class=${"ia-row " + (p ? p.kind : "")}>
-      ${can ? html`<input type="checkbox" checked=${!!sel[r.id]} onChange=${(e) => setSel((s) => ({ ...s, [r.id]: e.target.checked }))} aria-label=${`${r.koreanName} 고치기 선택`} />` : html`<span class="ia-sp"></span>`}
+      ${can ? html`<input type="checkbox" checked=${!!sl[r.id]} onChange=${(e) => setSel((s) => ({ ...s, [r.id]: e.target.checked }))} aria-label=${`${r.koreanName} 고치기 선택`} />` : html`<span class="ia-sp"></span>`}
       <button type="button" class="ia-ph" onClick=${() => onOpen(r.id)} aria-label=${`${r.koreanName || "기록"} 열기`}>${r.photo ? html`<img src=${r.photo} alt="" loading="lazy" />` : null}</button>
       <div class="ia-t">
         <div class="ia-now"><b>${r.koreanName || "이름 없음"}</b> <i>${r.scientificName || "학명 없음"}</i></div>
@@ -2211,21 +2246,24 @@ function InatAudit({ me, records, onApply, onOpen, onClose }) {
         <small class="ia-meta">${tag ? html`<span class=${"ia-tag " + (p ? p.kind : "")}>${tag}</span>` : null}${x ? html` 한국 관찰 <b class="mono">${p.kr ?? "-"}</b>건${p.kr === 0 ? "(원예·작물이면 그럴 수 있어요)" : ""} · <a href=${`https://www.inaturalist.org/taxa/${x.id}`} target="_blank" rel="noopener">iNaturalist</a>` : null} · ${r.researcher || ""}</small>
       </div></div>`;
   };
-  return html`<div class="modal-bg" onClick=${onClose}>
+  return html`<div class="modal-bg">
     <div class="modal" role="dialog" aria-modal="true" aria-label="iNaturalist 이름 검증" onClick=${(e) => e.stopPropagation()}>
       <div class="flex items-center gap-2 mb-2"><${Icon} name="BadgeCheck" size=${19} className="text-photon" />
         <h2 class="font-display text-[20px] text-snow">iNaturalist 이름 검증</h2>
         <button type="button" class="icon-btn ml-auto" onClick=${onClose} aria-label="닫기"><${Icon} name="X" size=${18} /></button></div>
       <p class="text-[13px] text-mist leading-relaxed">기록 ${recs.length}건(${groups.length}가지 이름)의 학명·국명을 iNaturalist 분류 기준(현재 인정 학명, 한국어 이름)과 대조해요. 사진 속 식물이 맞는지는 판단하지 않으니, '사진 확인 필요'는 기록을 열어 직접 봐 주세요.</p>
-      ${st.phase === "idle" ? html`<button type="button" class="btn-primary w-full mt-3" onClick=${run}><${Icon} name="ScanSearch" size=${18} />검증 시작 (약 ${Math.ceil(groups.length * 1.3 / 60)}분)</button>` : null}
+      ${st.phase !== "run" && !ready ? html`<button type="button" class="btn-primary w-full mt-3" onClick=${run}><${Icon} name="ScanSearch" size=${18} />${nDone ? `이어서 검증 (남은 ${groups.length - nDone}가지)` : `검증 시작 (약 ${Math.ceil(groups.length * 1.3 / 60)}분)`}</button>` : null}
+      ${ready ? html`<div class="flex items-center gap-2 mt-2 text-[12px] text-mist"><span>이 기기에 저장된 검증 결과예요.</span>
+        <button type="button" class="mini-btn ml-auto" onClick=${() => { AUDIT.res = {}; auditSave(); setSel(null); auditRun(groups); }}>처음부터 다시 검증</button></div>` : null}
       ${st.phase === "run" ? html`<div class="mt-3"><div class="bar"><i style=${{ width: pct + "%" }}></i></div>
-        <div class="flex items-center gap-2 mt-1 text-[12.5px] text-mist"><span>${st.done} / ${groups.length} 조회 중… (iNaturalist 요청 한도 때문에 천천히 해요)</span>
-        <button type="button" class="mini-btn ml-auto" onClick=${() => { stop.current = true; }}>멈추기</button></div></div>` : null}
+        <div class="flex items-center gap-2 mt-1 text-[12.5px] text-mist"><span>${st.done} / ${groups.length} 조회 중… 천천히 해요. 창을 닫거나 기록을 열어도 계속 검증해요</span>
+        <button type="button" class="mini-btn ml-auto" onClick=${() => { AUDIT.stop = true; }}>멈추기</button></div></div>` : null}
       ${st.phase !== "idle" ? html`<div class="seg3 mt-3">
         ${[["fix", "고칠 것"], ["check", "확인 필요"], ["ok", "맞음"]].map(([k, l]) => html`<button key=${k} type="button" class=${"seg3-b" + (view === k ? " on" : "")} onClick=${() => setView(k)}>${l} ${by(k).length}</button>`)}</div>
-        <div class="ia-list">${shown.length ? shown.map((y) => line(y)) : html`<p class="text-[13px] text-mist text-center py-6">${st.phase === "run" ? "조회하는 대로 여기에 나와요" : "없어요"}</p>`}</div>
+        <div class="ia-list">${shown.length ? shownCut.map((y) => line(y)) : html`<p class="text-[13px] text-mist text-center py-6">${st.phase === "run" ? "조회하는 대로 여기에 나와요" : "없어요"}</p>`}</div>
+        ${shown.length > more ? html`<button type="button" class="mini-btn w-full mt-2 justify-center" onClick=${() => setMore((m) => m + 40)}>더 보기 (${shown.length - more}건 더)</button>` : null}
         ${st.phase !== "run" ? html`<div class="flex items-center gap-2 mt-3 flex-wrap">
-          <button type="button" class="mini-btn" onClick=${() => { const s = { ...sel }; shown.forEach((y) => { if (y.p && (y.p.kind === "fix" || y.p.kind === "clash")) s[y.r.id] = true; }); setSel(s); }}>이 목록 모두 선택</button>
+          <button type="button" class="mini-btn" onClick=${() => { const s = { ...sl }; shown.forEach((y) => { if (y.p && (y.p.kind === "fix" || y.p.kind === "clash")) s[y.r.id] = true; }); setSel(s); }}>이 목록 모두 선택</button>
           <button type="button" class="mini-btn" onClick=${() => setSel({})}>선택 해제</button>
           <button type="button" class="btn-primary ml-auto" disabled=${!nSel} onClick=${apply}><${Icon} name="Check" size=${17} />선택한 ${nSel}건 고치기</button></div>
           <p class="text-[11.5px] text-mist mt-2">고친 기록에는 바꾸기 전 이름과 고친 사람·날짜가 함께 남아요.</p>` : null}` : null}
@@ -2368,9 +2406,9 @@ function DiagView({ me, records, airs, rxs, onSaveRx, onDelRx, onOpen, say, read
       <div class="dg-exp mt-3"><b>AI 동정 사람 확인</b><span>확인 <b class="mono">${vAll.length}</b>건</span>${vAll.length ? html`<span>정확도 <b class="mono" style=${{ color: "#1F7A3E" }}>${Math.round((vOk / vAll.length) * 100)}%</b></span>` : html`<small>기록 상세에서 '맞아요/틀렸어요'를 눌러 확인해요 (20건 이상 권장)</small>`}</div>
       ${!readOnly && onUpdateMany ? html`<div class="dg-exp mt-2"><b>iNaturalist 이름 검증</b>
         <span>검증됨 <b class="mono">${allReal.filter((r) => r.inatTaxon).length}</b>/${allReal.length}건</span>
-        <button type="button" class="mini-btn ml-auto" onClick=${() => setAudit(true)}><${Icon} name="BadgeCheck" size=${13} />전체 기록 검증하기</button></div>` : null}
-      ${audit ? html`<${InatAudit} me=${me} records=${records} onOpen=${(id) => { setAudit(false); onOpen(id); }} onClose=${() => setAudit(false)}
-        onApply=${async (list) => { await onUpdateMany(list); }} />` : null}
+        <button type="button" class="mini-btn ml-auto" onClick=${() => setAudit(true)}><${Icon} name=${AUDIT.phase === "run" ? "Loader2" : "BadgeCheck"} size=${13} className=${AUDIT.phase === "run" ? "animate-spin" : ""} />${AUDIT.phase === "run" ? "검증 중 · 열기" : "전체 기록 검증하기"}</button></div>` : null}
+      ${audit ? html`<${AuditGuard} onClose=${() => setAudit(false)}><${InatAudit} me=${me} records=${records} onOpen=${(id) => { setAudit(false); onOpen(id); }} onClose=${() => setAudit(false)}
+        onApply=${async (list) => { await onUpdateMany(list); }} /></${AuditGuard}>` : null}
       ${noZone ? html`<p class="text-[12px] text-mist mt-2">구역을 안 고른 기록 ${noZone}건은 빠져 있어요. 기록 상세의 '고치기'에서 구역을 정하면 진단이 더 정확해져요.</p>` : null}
       <p class="text-[12px] text-mist mt-2">광합성 잠재력은 '맑은 날 한낮' 같은 조건으로 계산한 비교용 추정값이에요. 지도 탭 → 같이 → <b>격자 분석</b>에서 15m 칸별로 빈 구역을 볼 수 있어요. 기록이 적은 곳은 '비어 있음'일 수도 '조사 안 됨'일 수도 있어요.</p>`}
     </section>
