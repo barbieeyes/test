@@ -331,12 +331,16 @@ async function fetchWeatherAt(lat, lng, ts) {
 }
 
 /* ---------- Claude 비전 분석 ---------- */
-function buildPrompt(w, lat, lng, mode, pn, ctx) {
+function buildPrompt(w, lat, lng, mode, pn, ctx, inat) {
+  const hasInat = inat && Object.keys(inat).length > 0;
+  const inatOf = (sci) => { const x = hasInat && inat[sp2(sci)]; return x ? ` · iNaturalist 관찰: 이 근처 ${INAT_R_KM}km ${x.near}건, 한국 전체 ${x.kr}건${x.ko ? ` (국명 ${x.ko})` : ""}` : ""; };
   const pnText = pn && pn.length ? `
 [사진 비교 데이터베이스 Pl@ntNet이 비슷한 사진들과 비교해 뽑은 후보 (점수 = 사진 유사도)]
-${pn.map((c, i) => `${i + 1}. ${c.sci}${c.family ? ` (${c.family})` : ""} ${c.score}%${c.common.length ? ` · 영어 이름 ${c.common.join(", ")}` : ""}`).join("\n")}
+${pn.map((c, i) => `${i + 1}. ${c.sci}${c.family ? ` (${c.family})` : ""} ${c.score}%${c.common.length ? ` · 영어 이름 ${c.common.join(", ")}` : ""}${inatOf(c.sci)}`).join("\n")}
 이 후보들과 사진을 함께 보고 가장 맞는 종을 고르세요. 점수가 낮거나 사진과 안 맞으면 후보 밖에서 직접 판단해도 됩니다.
-candidates에는 위 후보들 중 고른 것을 뺀 나머지를 (국명을 붙여) 넣고, confidence는 Pl@ntNet 점수를 참고해 정하세요.` : "";
+candidates에는 위 후보들 중 고른 것을 뺀 나머지를 (국명을 붙여) 넣고, confidence는 Pl@ntNet 점수를 참고해 정하세요.${hasInat ? `
+iNaturalist 관찰 수는 시민과학자들이 실제로 찍고 여러 사람이 동정에 동의한 '연구등급' 기록 수입니다. 근처에 기록이 많은 종일수록 가능성이 높습니다.
+다만 화단·화분의 원예종은 기록이 적을 수 있으니 기록 수만으로 정하지 말고 사진 속 특징과 함께 판단하세요. 한국 전체에도 기록이 거의 없는 종을 고를 때는 신뢰도를 낮추세요.` : ""}` : "";
   const where = ctx && ctx.theme ? `${ctx.theme.place}(${ctx.theme.tag})${ctx.habitat ? ` · ${ctx.habitat}` : ""}` : mode === "solo" ? "주택가·동네" : `학교 교정${ctx && ctx.habitat ? ` · ${ctx.habitat}` : ""}`;
   const crop = ctx && ctx.theme && ctx.theme.tag === "텃밭 작물" ? "\n- 텃밭에서 기르는 작물일 가능성이 높아요. 채소는 품종(예: 적상추, 청경채)까지 알 수 있으면 국명에 쓰세요." : "";
   return `한국 ${where}(위도 ${lat.toFixed(3)}, 경도 ${lng.toFixed(3)})에서 찍은 식물 사진입니다. 사진 속 식물의 종을 알려 주세요.${crop}${pnText}
@@ -423,12 +427,83 @@ async function plantnetIdentify(key, dataUrl) {
       common: (x.species.commonNames || []).slice(0, 2), score: Math.round((x.score || 0) * 100) })), left: j.remainingIdentificationRequests };
   } finally { clearTimeout(t); }
 }
+/* ---------- iNaturalist: 전 세계 시민과학 관찰 기록으로 후보 교차 검증 ----------
+   키 없이 브라우저에서 바로 부르는 공개 API. '연구등급' = 여러 사람이 동정에 동의한 관찰.
+   한 번 동정할 때 2~4번만 부른다 (iNaturalist 권장 한도: 분당 60회 이하). */
+const INAT = "https://api.inaturalist.org/v1";
+const INAT_R_KM = 3;
+const KR_BOX = "swlat=33&swlng=124.5&nelat=38.7&nelng=131.9"; // 한국 전체(대략적인 사각형)
+const sp2 = (x) => String(x || "").replace(/[×x]\s/g, "").trim().split(/\s+/).slice(0, 2).join(" ").toLowerCase();
+const isBinomial = (x) => /^[a-z]+ [a-z-]+$/.test(sp2(x));
+const _inatCache = new Map();
+async function inatCounts(names, where) {
+  const url = `${INAT}/observations/species_counts?taxon_name=${encodeURIComponent(names.join(","))}&${where}&quality_grade=research&locale=ko&per_page=50`;
+  if (_inatCache.has(url)) return _inatCache.get(url);
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error("iNaturalist " + r.status);
+    const j = await r.json(), m = new Map();
+    (j.results || []).forEach((x) => {
+      const tx = x.taxon || {}, k = sp2(tx.name), ph = tx.default_photo || {};
+      const prev = m.get(k); // 아종·변종 기록은 종으로 합친다
+      m.set(k, { count: (prev ? prev.count : 0) + (x.count || 0), id: (prev && prev.id) || tx.id, ko: (prev && prev.ko) || tx.preferred_common_name || "",
+        photo: (prev && prev.photo) || ph.square_url || "", attr: (prev && prev.attr) || ph.attribution || "" });
+    });
+    _inatCache.set(url, m);
+    return m;
+  } finally { clearTimeout(t); }
+}
+/** 학명 목록 → { 학명: { near: 반경 3km 연구등급 관찰 수, kr: 한국 전체 관찰 수, id, ko, photo, attr } } */
+async function inatCheck(names, lat, lng) {
+  const uniq = [...new Map(names.filter(isBinomial).map((n) => [sp2(n), n])).values()].slice(0, 8);
+  if (!uniq.length) return {};
+  const [near, kr] = await Promise.all([
+    inatCounts(uniq, `lat=${lat.toFixed(3)}&lng=${lng.toFixed(3)}&radius=${INAT_R_KM}`),
+    inatCounts(uniq, KR_BOX)]);
+  const out = {};
+  uniq.forEach((n) => { const k = sp2(n), a = near.get(k), b = kr.get(k), i = b || a || {};
+    out[k] = { near: a ? a.count : 0, kr: b ? b.count : 0, id: i.id || null, ko: i.ko || "", photo: i.photo || "", attr: i.attr || "" }; });
+  return out;
+}
+const inatUrl = (x) => x && x.id ? `https://www.inaturalist.org/taxa/${x.id}` : "";
+const aiSourceLabel = (s) => {
+  s = String(s || "");
+  const parts = [s.startsWith("plantnet") ? "Pl@ntNet 사진 비교" : s.includes("실패") ? "Pl@ntNet 연결 실패" : "", "Claude 판단", s.includes("inat") ? "iNaturalist 관찰 기록 교차 검증" : ""].filter(Boolean);
+  return parts.join(" + ");
+};
+/** AI 결과 아래: iNaturalist 관찰 기록으로 본 교차 검증 (답 + 다른 후보 비교 사진) */
+function InatCheck({ ai }) {
+  if (!ai || (!ai.inat && !(ai.candidates || []).some((c) => c.inat))) {
+    return ai && ai.inatErr ? html`<p class="inat-note">iNaturalist 교차 검증에 연결하지 못했어요 (AI 판단만 표시).</p>` : null;
+  }
+  const r = (ai.inatAt && ai.inatAt.r) || INAT_R_KM;
+  const rows = [{ name: ai.koreanName, sci: ai.scientificName, x: ai.inat, main: true },
+    ...(ai.candidates || []).map((c) => ({ name: c.koreanName, sci: c.scientificName, x: c.inat }))]
+    .filter((y, i, a) => y.x && a.findIndex((z) => sp2(z.sci) === sp2(y.sci)) === i);
+  const tone = (x) => x.near > 0 ? "ok" : x.kr > 0 ? "mid" : "no";
+  return html`<div class="inat">
+    <div class="inat-h"><b>iNaturalist 교차 검증</b><small>전 세계 시민과학 관찰 중 '연구등급' 기록 수</small></div>
+    ${ai.inatWarn ? html`<p class="inat-warn">${ai.inatWarn}</p>` : null}
+    <div class="inat-rows">${rows.map((y) => html`<a key=${y.sci} class=${"inat-row " + tone(y.x)} href=${inatUrl(y.x) || null} target="_blank" rel="noopener"
+        title=${y.x.attr ? `사진: ${y.x.attr}` : ""}>
+      ${y.x.photo ? html`<img src=${y.x.photo} alt=${`${y.name} iNaturalist 참고 사진`} loading="lazy" />` : html`<span class="inat-noimg"></span>`}
+      <span class="inat-t"><b>${y.name}${y.main ? html` <i>AI 답</i>` : null}</b><small class="italic">${y.sci}</small></span>
+      <span class="inat-n near"><b class="mono">${y.x.near}</b><small>근처 ${r}km</small></span>
+      <span class="inat-n"><b class="mono">${y.x.kr}</b><small>한국</small></span></a>`)}</div>
+    <p class="inat-note">사진을 누르면 iNaturalist에서 실제 관찰 사진과 비교할 수 있어요. 원예종은 기록이 적을 수 있어요.</p>
+  </div>`;
+}
+
 async function analyzePlant({ settings, dataUrl, weather, lat, lng, mode, ctx }) {
   const b64 = dataUrl.split(",")[1];
   let pn = null, pnErr = "";
   if (settings && settings.plantnet) { try { pn = await plantnetIdentify(settings.plantnet, dataUrl); } catch (e) { pnErr = e.message || String(e); } }
+  // 1차 교차 검증: 사진 비교 후보들이 이 근처·한국에서 실제로 관찰되는 종인지
+  let inat = {}, inatOk = true;
+  if (pn && pn.list.length) { try { inat = await inatCheck(pn.list.map((c) => c.sci), lat, lng); } catch (e) { inatOk = false; } }
   const text = await callClaude(settings, { max_tokens: 6000, system: "당신은 한국 식물 동정 도우미입니다. 응답은 반드시 유효한 JSON 객체 하나여야 합니다.",
-    content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } }, { type: "text", text: buildPrompt(weather, lat, lng, mode, pn && pn.list, ctx) }] });
+    content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } }, { type: "text", text: buildPrompt(weather, lat, lng, mode, pn && pn.list, ctx, inat) }] });
   let o;
   try { o = parseAI(text); } catch (e) { try { console.warn("AI 응답", text); } catch (x) {} throw new Error("AI 응답을 해석하지 못했어요. 한 번 더 눌러 주세요."); }
   // Pl@ntNet 점수를 후보·답에 붙이기
@@ -439,6 +514,23 @@ async function analyzePlant({ settings, dataUrl, weather, lat, lng, mode, ctx })
     o.candidates = o.candidates.map((c) => ({ ...c, pnScore: scoreOf(c.scientificName) }));
     o.plantnet = pn.list; o.source = "plantnet+claude";
   } else o.source = pnErr ? "claude (Pl@ntNet 실패)" : "claude";
+  // 2차 교차 검증: AI가 고른 답과 다른 후보까지 iNaturalist 관찰 기록을 붙인다
+  if (inatOk) {
+    try {
+      const need = [o.scientificName, ...o.candidates.map((c) => c.scientificName)].filter((n) => isBinomial(n) && !inat[sp2(n)]);
+      if (need.length) Object.assign(inat, await inatCheck(need, lat, lng));
+      const at = (sci) => inat[sp2(sci)] || null;
+      o.inat = at(o.scientificName);
+      o.candidates = o.candidates.map((c) => ({ ...c, inat: at(c.scientificName) }));
+      o.inatAt = { lat: +lat.toFixed(3), lng: +lng.toFixed(3), r: INAT_R_KM, ts: Date.now() };
+      // 한국 관찰 기록이 없는 답인데, 근처에서 관찰되는 다른 후보가 있으면 알려 준다
+      if (o.inat && o.inat.kr === 0) {
+        const alt = o.candidates.filter((c) => c.inat && c.inat.near > 0).sort((a, b) => b.inat.near - a.inat.near)[0];
+        o.inatWarn = `iNaturalist에서 한국 연구등급 관찰 기록을 찾지 못한 종이에요${alt ? `. 근처에서 ${alt.inat.near}건 관찰된 '${alt.koreanName}'도 확인해 보세요` : ". 원예종이 아니라면 다시 확인해 주세요"}.`;
+      }
+      o.source += "+inat";
+    } catch (e) { o.inatErr = true; }
+  } else o.inatErr = true;
   return o;
 }
 
@@ -1688,6 +1780,7 @@ function AnalysisCard({ rec }) {
       ${rec.confidence != null && html`<div class="mt-2 flex items-center gap-2 text-[12px] text-mist">
         <span>동정 신뢰도</span><div class="bar flex-1 max-w-[180px]"><i style=${{ width: rec.confidence + "%" }}></i></div>
         <span class="mono text-snow">${rec.confidence}%</span></div>`}
+      ${rec.ai && (rec.ai.inat || (rec.ai.candidates || []).some((c) => c.inat)) ? html`<${InatCheck} ai=${rec.ai} />` : null}
     </div>
     ${tax && html`<div class="flex flex-wrap items-center gap-1 text-[12px]">
       ${[["계", tax.kingdom], ["문", tax.phylum], ["강", tax.class], ["목", tax.order], ["과", tax.family], ["속", tax.genus]]
@@ -1886,7 +1979,8 @@ function RecordModal({ draft, researcher, weather, settings, gps, onClose, onSav
             ${ai.candidates && ai.candidates.length ? html`<div class="mt-2 flex flex-wrap gap-1.5 items-center"><span class="text-[12px]">다른 후보:</span>
               ${ai.candidates.map((c) => html`<button key=${c.koreanName} type="button" class="cand" onClick=${() => setF((q) => ({ ...q, koreanName: c.koreanName, scientificName: c.scientificName || "" }))}>
                 ${c.koreanName}${c.pnScore != null ? html` <small class="mono">사진 ${c.pnScore}%</small>` : c.confidence != null ? html` <small class="mono">${c.confidence}%</small>` : null}</button>`)}</div>` : null}
-            <p class="text-[11px] mt-2 opacity-80">${ai.source === "plantnet+claude" ? "Pl@ntNet 사진 데이터 비교 + Claude 판단" : ai.source && ai.source.includes("실패") ? "Pl@ntNet 연결 실패 · Claude 단독 판단" : "Claude 판단"}</p>
+            <${InatCheck} ai=${ai} />
+            <p class="text-[11px] mt-2 opacity-80">${aiSourceLabel(ai.source)}</p>
           </div>`}
         </div>
         <div class="grid sm:grid-cols-2 gap-3">
@@ -2002,6 +2096,8 @@ function DetailModal({ rec, me, settings, onClose, onDelete, onUpdate, onOpenSet
           ${ai.note && html`<p class="text-[12.5px] leading-relaxed mt-1">${ai.note}</p>`}
           ${ai.candidates && ai.candidates.length ? html`<div class="mt-2 flex flex-wrap gap-1.5 items-center"><span class="text-[12px]">다른 후보:</span>
             ${ai.candidates.map((c) => html`<button key=${c.koreanName} type="button" class="cand" onClick=${() => setEd((q) => ({ ...q, koreanName: c.koreanName, scientificName: c.scientificName || "" }))}>${c.koreanName}</button>`)}</div>` : null}
+          <${InatCheck} ai=${ai} />
+          <p class="text-[11px] mt-2 opacity-80">${aiSourceLabel(ai.source)}</p>
         </div>`}
         <div class="grid grid-cols-2 gap-2 w-full">
           <label class="fld"><span>국명</span><input id="eKor" value=${ed.koreanName} onInput=${(e) => setEd({ ...ed, koreanName: e.target.value })} placeholder="예: 마름" /></label>
@@ -2060,6 +2156,8 @@ function SettingsModal({ settings, onSave, onClose }) {
       <div class=${"team-ai" + (settings.plantnet ? " on" : "")}><${Icon} name=${settings.plantnet ? "CircleCheck" : "CircleDashed"} size=${17} />
         <span>${settings.plantnet ? html`<b>Pl@ntNet 사진 비교 연결됨</b><small>종 찾기 때 전 세계 식물 사진과 먼저 비교해 후보를 뽑아요.</small>`
           : html`<b>Pl@ntNet 사진 비교 꺼짐</b><small>관리자가 PLANTNET_API_KEY를 넣으면 사진 비교 후보가 함께 나와요.</small>`}</span></div>
+      <div class="team-ai on"><${Icon} name="CircleCheck" size=${17} />
+        <span><b>iNaturalist 관찰 기록 교차 검증</b><small>AI가 고른 종과 후보가 촬영 위치 근처 ${INAT_R_KM}km·한국에서 실제로 관찰된 종인지 시민과학 연구등급 기록으로 확인해요. 키가 필요 없어요.</small></span></div>
       <p class="text-[13px] text-mist leading-relaxed mb-4">이 기기에서만 따로 쓰려면 Anthropic API 키를 넣으세요. 넣으면 팀 공용 대신 이 키를 쓰고, 키는 <b class="text-snow">이 휴대폰에만</b> 저장돼요. (Claude 구독과 API 크레딧은 별개예요)</p>
       <label class="fld"><span>API 키</span>
         <div class="flex gap-2"><input id="apiKey" type=${show ? "text" : "password"} autocomplete="off" value=${key} onInput=${(e) => setKey(e.target.value)} placeholder="sk-ant-..." class="flex-1" />
