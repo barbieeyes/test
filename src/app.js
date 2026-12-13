@@ -121,7 +121,6 @@ const TABS = [
   { id: "air", label: "CO₂", icon: "Wind" },
   { id: "rx", label: "진단", icon: "Stethoscope" },
   { id: "map", label: "지도", icon: "Map" },
-  { id: "activity", label: "활동", icon: "Users" },
   { id: "archive", label: "아카이브", icon: "Film" },
 ];
 
