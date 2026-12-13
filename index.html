@@ -630,7 +630,7 @@ footer{overflow-wrap:anywhere;word-break:keep-all}
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>window.__BUILD__ = "20261213215701";</script>
+<script>window.__BUILD__ = "20261213235812";</script>
 <script>
 /* ===== 광합성 추정 모델 (투명하게 공개하는 계산식) =====
  * 1) 광합성유효광량자속밀도 PPFD(µmol/m²/s) ≈ 전천일사량 SW(W/m²) × 0.45(PAR 비율) × 4.57(µmol/J)
@@ -2314,8 +2314,9 @@ function DiagView({ me, records, airs, rxs, onSaveRx, onDelRx, onOpen, say, read
   const hoods = useMemo(() => { const m = new Map();
     for (const r of allReal) { if (r.mode !== "solo") continue; const t = recTheme(r); if (!t) continue; const k = r.researcher + "/" + t.key;
       const o = m.get(k) || { k, who: r.researcher, place: t.place, tag: t.tag, rs: [] }; o.rs.push(r); m.set(k, o); }
-    return [...m.values()].map((o) => { const wild = o.rs.filter((r) => r.origin === "wild"), sp = new Set(o.rs.map((r) => r.koreanName)).size;
-      return { ...o, n: o.rs.length, sp, wild: wild.length, share: wild.length / o.rs.length, pot: o.rs.reduce((a, r) => a + potOf(r), 0) / o.rs.length, natives: [...new Set(wild.map((r) => r.koreanName).filter(Boolean))] }; })
+    return [...m.values()].map((o) => { const wild = o.rs.filter((r) => r.origin === "wild"), planted = o.rs.filter((r) => r.origin === "planted").length, sp = new Set(o.rs.map((r) => r.koreanName)).size;
+      // 비율은 심은/저절로 판정이 된 기록만으로 계산(판정 불가 기록은 분모에서 뺌)
+      return { ...o, n: o.rs.length, sp, wild: wild.length, planted, unk: o.rs.length - wild.length - planted, share: (wild.length + planted) ? wild.length / (wild.length + planted) : 0, pot: o.rs.reduce((a, r) => a + potOf(r), 0) / o.rs.length, natives: [...new Set(wild.map((r) => r.koreanName).filter(Boolean))] }; })
       .filter((o) => o.n >= 3).sort((a, b) => a.share - b.share); }, [allReal]);
   const schoolShare = team.length ? tWild / team.length : null;
   // 여러 동네에서 똑같이 심겨 있던 조경수 (도시 조경의 획일화)
@@ -2375,14 +2376,14 @@ function DiagView({ me, records, airs, rxs, onSaveRx, onDelRx, onOpen, say, read
 
     <section class="glass p-4">
       <div class="flex items-center justify-between gap-2 flex-wrap mb-3"><h2 class="pill-h"><${Icon} name="House" size=${18} />따로: 동네에서 발견한 문제</h2>
-        <span class="text-[12.5px] text-mist">저절로 자란 식물 비율 · 도심 → 산</span></div>
+        <span class="text-[12.5px] text-mist">초록 = 저절로 자란 식물 · 주황 = 심은 식물</span></div>
       <p class="text-[12.5px] text-mist mb-2">네 선생님이 각자 사는 서울 동네를 걸으며 같은 방법(사진 → AI 동정 → 심은/저절로 자란 구분 → 광합성 잠재력)으로 모은 기록이에요.</p>
       ${!hoods.length ? html`<p class="text-[14px] text-mist py-3 text-center">'따로' 기록이 3건 이상인 동네가 생기면 여기서 비교돼요.</p>` : html`
       <div class="grid gap-2.5">${hoods.map((h) => html`<div key=${h.k} class="grid gap-1">
           <div class="flex items-baseline gap-2"><${Dot} color=${rColor(h.who)} size=${9} /><b class="text-[14.5px] truncate">${h.place}</b><small class="text-mist truncate flex-1 min-w-0">${h.tag}</small>
             <b class="mono">${pct(h.share)}</b><small class="text-mist">저절로</small></div>
-          <div class="dg-bar"><i style=${{ width: (h.share * 100) + "%", background: EM.ORIGIN_INFO.wild.color }}></i></div>
-          <small class="text-mist text-[12px]">${h.n}건 · ${h.sp}종 · 잠재력 평균 ${h.pot.toFixed(2)}${h.natives.length ? " · 저절로: " + h.natives.slice(0, 4).join(", ") : ""}</small></div>`)}</div>
+          <div class="dg-bar" style=${{ display: "flex" }}><i style=${{ width: (h.share * 100) + "%", background: EM.ORIGIN_INFO.wild.color }}></i><i style=${{ width: ((1 - h.share) * 100) + "%", background: EM.ORIGIN_INFO.planted.color, opacity: 0.55, borderRadius: 0 }}></i></div>
+          <small class="text-mist text-[12px]">${h.n}건 · ${h.sp}종 · 저절로 ${h.wild} · 심은 ${h.planted}${h.unk ? " · 판정 불가 " + h.unk : ""} · 잠재력 평균 ${h.pot.toFixed(2)}${h.natives.length ? " · 저절로: " + h.natives.slice(0, 4).join(", ") : ""}</small></div>`)}</div>
       ${finds.length > 0 && html`<div class="dg-find"><b>발견</b><ul>${finds.map((t, i) => html`<li key=${i}>${t}</li>`)}</ul></div>`}
       ${sameTrees.length > 0 && html`<div class="flex gap-1.5 flex-wrap mt-2">${sameTrees.map((t) => html`<span key=${t.name} class="dg-same">${t.name} <small>${t.n}곳</small></span>`)}</div>`}
       <p class="text-[12px] text-mist mt-2">동네별 조사일이 달라 '경향'으로 봐요.</p>`}
