@@ -618,6 +618,10 @@ footer{overflow-wrap:anywhere;word-break:keep-all}
 .pp-body h1{font-size:30px;color:#14301F;margin:6px 0 0}.pp-role{font-size:15px;line-height:1.55;margin-top:10px;background:#F4F8F5;border-radius:12px;padding:10px 12px}
 .pp-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:12px;font-size:13.5px}.pp-dl dt{color:#5F7A68}.pp-dl dd{margin:0}
 .pp-go{display:block;text-align:center;background:#1F7A3E;color:#fff;border-radius:14px;padding:12px;font-weight:700;text-decoration:none}
+
+.view-band{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;background:#FFF6C9;color:#5b4a00;font-size:13px;font-weight:600;border-bottom:1px solid #f0dd7a}
+.view-band a{margin-left:6px;color:#1f7a45;text-decoration:underline}
+.view-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;border-radius:999px;background:#EAF6EE;color:#1f7a45;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -630,7 +634,7 @@ footer{overflow-wrap:anywhere;word-break:keep-all}
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>window.__BUILD__ = "20261213235812";</script>
+<script>window.__BUILD__ = "20261217143936";</script>
 <script>
 /* ===== 광합성 추정 모델 (투명하게 공개하는 계산식) =====
  * 1) 광합성유효광량자속밀도 PPFD(µmol/m²/s) ≈ 전천일사량 SW(W/m²) × 0.45(PAR 비율) × 4.57(µmol/J)
@@ -1929,9 +1933,9 @@ function NavBar({ tab, name, canBack, onBack, onHome, onSwitch, onSettings, onLo
         <span class="strip-title"><${Icon} name=${t.icon} size=${18} />${t.label}<small>${sub}</small></span>
       </button>
       <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-        <button type="button" class="nav-me" onClick=${onSwitch} aria-label="멤버 전환">
+        ${VIEW ? html`<span class="nav-me"><${Icon} name="Eye" size=${14} /><span>보기</span></span>` : html`<button type="button" class="nav-me" onClick=${onSwitch} aria-label="멤버 전환">
           <${Dot} color=${rColor(name)} size=${10} /><span>${name}</span><${Icon} name="Repeat" size=${14} /></button>
-        <button type="button" class=${"strip-btn" + (hasKey ? " on" : "")} onClick=${onSettings} aria-label="AI 분석 설정"><${Icon} name="Settings2" size=${17} /></button>
+        <button type="button" class=${"strip-btn" + (hasKey ? " on" : "")} onClick=${onSettings} aria-label="AI 분석 설정"><${Icon} name="Settings2" size=${17} /></button>`}
         <button type="button" class="nav-out" onClick=${onLogout}><${Icon} name="LogOut" size=${16} /><span class="nav-lbl">나가기</span></button>
       </div>
     </div>
@@ -2553,6 +2557,7 @@ function Gate({ onLogin }) {
     <div class="wrap pb-12">
       <form class=${"gate-card grid gap-4" + (shake ? " shake" : "")} onSubmit=${submit} onAnimationEnd=${() => setShake(false)}>
         <div class="text-center"><span class="pill-h">연구원 입장</span>
+          <a class="view-link" href="/?view=1"><${Icon} name="Eye" size=${15} />비밀번호 없이 둘러보기</a>
           <p class="text-[13px] text-mist mt-2">내 이름을 고르고 팀 비밀번호를 입력하세요.</p></div>
         <div class="who-grid" role="radiogroup" aria-label="연구원 이름">
           ${RESEARCHERS.map((r) => html`<button key=${r.name} type="button" role="radio" aria-checked=${name === r.name}
@@ -2723,7 +2728,7 @@ function SoloView({ me, records, gps, onAdd, onOpen, say }) {
     <div class="lanes">
       ${RESEARCHERS.map((r) => { const list = solo.filter((x) => x.researcher === r.name);
         return html`<button key=${r.name} type="button" class=${"lane" + (who === r.name ? " lane-on" : "")} style=${{ "--c": r.color }} onClick=${() => { setWho(r.name); setSpotSel(""); }}>
-          <span class="lane-top"><${Dot} color=${r.color} size=${9} /><b>${r.name}</b>${r.name === me ? html`<em>나</em>` : null}</span>
+          <span class="lane-top"><${Dot} color=${r.color} size=${9} /><b>${r.name}</b>${r.name === me && !VIEW ? html`<em>나</em>` : null}</span>
           <span class="lane-home"><${Icon} name="MapPin" size=${11} />${THEMES[r.name] ? spotsOf(r.name).map((t) => t.place).join(" · ") : getHome(r.name).label}</span>
           ${spotsOf(r.name).map((t) => html`<span key=${t.key} class="lane-tag"><${Icon} name=${t.icon} size=${12} />${t.tag}</span>`)}
           <span class="lane-n mono">${list.length}<small>건 · ${new Set(list.map(speciesKey).filter(Boolean)).size}종</small></span>
@@ -4495,13 +4500,14 @@ function AirView({ me, airs, onDelete, onSaveCfg, onStart, onStop, onDelSess, on
 }
 
 const SHARE = (() => { try { return new URLSearchParams(location.search).has("share"); } catch (e) { return false; } })();
+/** 둘러보기: 비밀번호 없이 앱 전체를 보기만 하는 모드 (?share=1 또는 ?view=1) */
+const VIEW = (() => { try { const q = new URLSearchParams(location.search); return q.has("share") || q.has("view"); } catch (e) { return false; } })();
 const PUB_ID = (() => { try { return new URLSearchParams(location.search).get("p"); } catch (e) { return null; } })();
 function App() {
   if (PUB_ID) return html`<${PlantPage} id=${PUB_ID} />`;
-  if (SHARE) return html`<${SharePage} />`; // QR 이름표로 들어온 사람: 로그인 없이 식물 카드만 (페이지마다 고정이라 훅 순서가 바뀌지 않아요)
   const saved = store.get(LS_SET, {});
   const [settings, setSettings] = useState({ apiKey: saved.apiKey || "", model: saved.model || DEFAULT_MODEL });
-  const [auth, setAuth] = useState(() => { store.del("ecossam.v1.auth"); const a = store.get(LS_AUTH, null); return a && (RESEARCHERS.some((r) => r.name === a.name) || a.name === STUDENT.name) ? a : null; });
+  const [auth, setAuth] = useState(() => { if (VIEW) return { name: RESEARCHERS[0].name, guest: true }; store.del("ecossam.v1.auth"); const a = store.get(LS_AUTH, null); return a && (RESEARCHERS.some((r) => r.name === a.name) || a.name === STUDENT.name) ? a : null; });
   const me = auth ? auth.name : RESEARCHERS[0].name;
   const [records, setRecords] = useState([]);
   const recRef = useRef(records); recRef.current = records;
@@ -4736,6 +4742,8 @@ function App() {
     rd.readAsText(file);
   };
 
+  const RO = () => say("둘러보기에서는 볼 수만 있어요 · 기록은 에코쌤즈 연구원 입장 후");
+  const ro = (fn) => (VIEW ? RO : fn);
   if (!auth) return html`<${Gate} onLogin=${login} />`;
   const openRec = records.find((r) => r.id === openId);
   if (auth.name === STUDENT.name) return html`<div class="app tab-is-team">
@@ -4761,34 +4769,35 @@ function App() {
 
   return html`<div class=${"app tab-is-" + tab}>
     <${NavBar} tab=${tab} name=${me} canBack=${depth.current > 0 || tab !== "today"} onBack=${goBack} onHome=${goHome}
-      onSwitch=${() => setShowSwitch(true)} onSettings=${() => setShowSettings(true)} onLogout=${logout} hasKey=${aiReady(settings)} />
+      onSwitch=${VIEW ? RO : () => setShowSwitch(true)} onSettings=${VIEW ? RO : () => setShowSettings(true)} onLogout=${VIEW ? () => { location.href = "/"; } : logout} hasKey=${aiReady(settings)} />
+    ${VIEW && html`<div class="view-band"><${Icon} name="Eye" size=${15} /><span>둘러보기 · 보기만 할 수 있어요</span><a href="/">연구원 입장</a></div>`}
     ${(sync.state === "error" || sync.state === "offline") && html`<button type="button" class="sync-warn" onClick=${syncNow}><${Icon} name="CloudOff" size=${14} />${sync.state === "offline" ? "인터넷 끊김 · 기록은 이 휴대폰에 먼저 저장돼요" : "팀 저장소 연결 안 됨 · 눌러서 다시 맞추기"}</button>`}
     ${tab === "today" && html`<${Hero} />`}
     <main class="wrap pb-28">
       ${!loaded ? html`<div class="boot" style=${{ minHeight: "30vh" }}>기록을 불러오는 중…</div>`
         : tab === "today" ? html`<${TodayView} me=${me} records=${records} airs=${airs} rxs=${rxs} weather=${weather} wState=${wState} wErr=${wErr} gps=${!!gps}
-            onRefresh=${() => { const q = gps; if (q) loadWx(q.lat, q.lng, true); else { const hm = getHome(me); loadWx(hm.lat, hm.lng, false); } }} onAdd=${addRecord} onOpen=${setOpenId} goTab=${setTab}
-            meetings=${meetings} onAddMeeting=${() => setMeetEdit({ isNew: true })} onMeetings=${() => { setTeamSub("meetings"); setTab("team"); }} />`
-        : tab === "solo" ? html`<${SoloView} me=${me} records=${records} gps=${gps} onAdd=${addRecord} onOpen=${setOpenId} say=${say} />`
-        : tab === "team" ? html`<${TeamView} records=${records} meetings=${meetings} sub=${teamSub} setSub=${setTeamSub} onAdd=${addRecord} onOpen=${setOpenId}
-            onAddMeeting=${() => setMeetEdit({ isNew: true })} onOpenMeeting=${(m) => setMeetEdit(m)} onExportMinutes=${exportMinutes} />`
-        : tab === "air" ? html`<${AirView} me=${me} airs=${airs} onDelete=${deleteAir} onSaveCfg=${saveAirCfg} onStart=${startAirSess} onStop=${stopAirSess} onDelSess=${delAirSess} onRenameSess=${renameAirSess} say=${say} />`
-        : tab === "rx" ? html`<${DiagView} me=${me} records=${records} airs=${airs} rxs=${rxs} onSaveRx=${putRx} onDelRx=${delRx} onOpen=${setOpenId} say=${say} onUpdateMany=${updateMany} />`
+            onRefresh=${() => { const q = gps; if (q) loadWx(q.lat, q.lng, true); else { const hm = getHome(me); loadWx(hm.lat, hm.lng, false); } }} onAdd=${ro(addRecord)} onOpen=${setOpenId} goTab=${setTab}
+            meetings=${meetings} onAddMeeting=${ro(() => setMeetEdit({ isNew: true }))} onMeetings=${() => { setTeamSub("meetings"); setTab("team"); }} />`
+        : tab === "solo" ? html`<${SoloView} me=${me} records=${records} gps=${gps} onAdd=${ro(addRecord)} onOpen=${setOpenId} say=${say} />`
+        : tab === "team" ? html`<${TeamView} records=${records} meetings=${meetings} sub=${teamSub} setSub=${setTeamSub} onAdd=${ro(addRecord)} onOpen=${setOpenId}
+            onAddMeeting=${ro(() => setMeetEdit({ isNew: true }))} onOpenMeeting=${(m) => setMeetEdit(m)} onExportMinutes=${exportMinutes} />`
+        : tab === "air" ? html`<${AirView} me=${me} airs=${airs} onDelete=${ro(deleteAir)} onSaveCfg=${ro(saveAirCfg)} onStart=${ro(startAirSess)} onStop=${ro(stopAirSess)} onDelSess=${ro(delAirSess)} onRenameSess=${ro(renameAirSess)} say=${say} readOnly=${VIEW} />`
+        : tab === "rx" ? html`<${DiagView} me=${me} records=${records} airs=${airs} rxs=${rxs} onSaveRx=${ro(putRx)} onDelRx=${ro(delRx)} onOpen=${setOpenId} say=${say} readOnly=${VIEW} onUpdateMany=${VIEW ? undefined : updateMany} />`
         : tab === "activity" ? html`<${ActivityView} me=${me} acts=${acts} onAdd=${() => setActEdit({ isNew: true })} onOpen=${(a) => setActEdit(a)} />`
-        : tab === "map" ? html`<${MapView} records=${records} gps=${gps} follow=${follow} setFollow=${setFollow} onMapPick=${onMapPick} onOpen=${setOpenId} openId=${openId} />`
-        : html`<${ArchiveView} records=${records} acts=${acts} meetings=${meetings} onOpen=${setOpenId} onOpenAct=${(a) => setActEdit(a)} onOpenMeeting=${(m) => setMeetEdit(m)} onClearSamples=${clearSamples} onImport=${importJSON} sync=${sync} onSync=${syncNow} />`}
+        : tab === "map" ? html`<${MapView} records=${records} gps=${gps} follow=${follow} setFollow=${setFollow} onMapPick=${VIEW ? () => {} : onMapPick} onOpen=${setOpenId} openId=${openId} />`
+        : html`<${ArchiveView} records=${records} acts=${acts} meetings=${meetings} onOpen=${setOpenId} onOpenAct=${(a) => setActEdit(a)} onOpenMeeting=${(m) => setMeetEdit(m)} onClearSamples=${ro(clearSamples)} onImport=${ro(importJSON)} sync=${sync} onSync=${syncNow} />`}
       <footer class="text-center text-[11px] text-mist leading-relaxed mt-6">기후행동 실천모임 에코쌤즈 · 이정연 · 신민화 · 이귀리 · 정종화<br/>기상 Open-Meteo · 지도 © Esri 위성사진, OpenStreetMap · 탄소 고정 값은 대표 계수 기반 추정치</footer>
     </main>
     <${TabBar} tab=${tab} setTab=${setTab} counts=${counts} />
     ${draft && html`<${RecordModal} draft=${draft} researcher=${me} weather=${weather} settings=${settings} gps=${gps}
       onClose=${() => setDraft(null)} onSave=${saveRecord} onOpenSettings=${() => setShowSettings(true)} />`}
-    ${meetEdit && html`<${MeetingModal} me=${me} item=${meetEdit.isNew ? null : meetEdit} settings=${settings} onClose=${() => setMeetEdit(null)} onSave=${saveMeeting} onDelete=${deleteMeeting}
+    ${meetEdit && html`<${MeetingModal} me=${me} item=${meetEdit.isNew ? null : meetEdit} settings=${settings} onClose=${() => setMeetEdit(null)} onSave=${ro(saveMeeting)} onDelete=${ro(deleteMeeting)}
       onExport=${exportMinutes} onOpenSettings=${() => setShowSettings(true)} />`}
     ${newVer && html`<button type="button" class="new-ver" onClick=${() => location.reload()}><${Icon} name="RefreshCw" size=${16} />새 버전이 나왔어요 · 눌러서 새로고침</button>`}
     ${saver && html`<${PhotoSaver} items=${saver.items} title=${saver.title} onClose=${() => setSaver(null)} />`}
     ${showSwitch && html`<${SwitchModal} me=${me} onPick=${switchTo} onClose=${() => setShowSwitch(false)} />`}
-    ${actEdit && html`<${ActivityModal} me=${me} item=${actEdit.isNew ? null : actEdit} onClose=${() => setActEdit(null)} onSave=${saveActs} onDelete=${deleteAct} />`}
-    ${openRec && !draft && html`<${DetailModal} rec=${openRec} me=${me} settings=${settings} onClose=${() => setOpenId(null)} onDelete=${deleteRecord} onUpdate=${updateRecord} onOpenSettings=${() => setShowSettings(true)} />`}
+    ${actEdit && html`<${ActivityModal} me=${me} item=${actEdit.isNew ? null : actEdit} onClose=${() => setActEdit(null)} onSave=${ro(saveActs)} onDelete=${ro(deleteAct)} />`}
+    ${openRec && !draft && html`<${DetailModal} rec=${openRec} me=${me} settings=${settings} readOnly=${VIEW} onClose=${() => setOpenId(null)} onDelete=${ro(deleteRecord)} onUpdate=${ro(updateRecord)} onOpenSettings=${VIEW ? RO : () => setShowSettings(true)} />`}
     ${showSettings && html`<${SettingsModal} settings=${settings} onClose=${() => setShowSettings(false)}
       onSave=${(s) => { setSettings(s); store.set(LS_SET, { ...store.get(LS_SET, {}), apiKey: s.apiKey, model: s.model }); setShowSettings(false); say(s.apiKey ? "AI 설정을 저장했어요" : "API 키를 지웠어요"); }} />`}
     ${toast && html`<div class="toast" role="status">${toast}</div>`}
